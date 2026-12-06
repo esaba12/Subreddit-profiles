@@ -1,9 +1,67 @@
-# ROADMAP (v1, reconstructed)
-- Phase 0: setup, dumps download 🛑, IRB email.
-- Phase 1: ingest + Waller & Anderson baseline site.
-- Phase 2: issue filters + sampling.
-- Phase 3: LLM labeling 🛑 + gold set 🛑.
-- Phase 4: train + infer.
-- Phase 5: aggregate + validate.
-- Phase 6: website + self-analysis.
-- Phase 7: extended issues, Bluesky.
+# ROADMAP v2
+
+Work top to bottom. 🛑 = stop and get Ethan's explicit OK (money, big downloads, hand-labeling, anything public, anything touching individuals). Each phase ends with a short `reports/phase-N.md` (what was done, numbers, surprises). Dates assume the Winter 2027 semester; adjust in QUESTIONS Q2.
+
+Legend: **[A]** feeds Paper A (methods + dataset), **[B]** feeds Paper B (CSS), **[W]** website.
+
+---
+
+## Phase 0: Foundations (Dec 2026)
+- [ ] 🛑 Answer docs/QUESTIONS.md (at least Q1–Q6).
+- [ ] 🛑 **Data preservation:** download the months and subreddits we need while they're available (see research/04-data-access.md "What to do in December"). Record checksums in `data/raw/MANIFEST.tsv`.
+- [ ] 🛑 Email faculty sponsor candidates (QUESTIONS Q3); ask about IRB determination, Great Lakes GPU allocation, co-advising.
+- [ ] Repo scaffolding: `uv` project, `src/sip` package, `sip` CLI (Typer), ruff, pyright, pytest, pre-commit, GitHub Actions (lint, types, tests, privacy scan).
+- [ ] `config/budget.yaml` + budget guard module (estimate → approve id → run) with tests.
+- [ ] Fixture: 2 subreddits × 1 month sample in `tests/fixtures/` (synthetic or tiny real sample with hashed authors) and `make reproduce-small`.
+
+## Phase 1: Ingest + baseline map (Jan, weeks 1–2) [W][B]
+- [ ] `sip ingest`: zst NDJSON → Parquet, HMAC author hashing, bot/deleted flags, `score_age`. Tests: schema, no raw `author` column, hash determinism, throughput benchmark.
+- [ ] `sip universe`: top-N selection + English filter + activity stats.
+- [ ] Load Waller & Anderson's released 2005–2018 embeddings + scores; export a baseline "2018 partisan map" JSON.
+- [ ] Minimal web skeleton (Next.js static) showing the baseline map with a clear "2018 data, interaction-based" label. 🛑 before deploying publicly.
+
+## Phase 2: Relevance + sampling (Jan, weeks 3–4) [A]
+- [ ] `sip relevance` 3a (lexical) and 3b (embedding prototypes); per-issue candidate counts by subreddit/month.
+- [ ] `sip sample` with strata + inclusion probabilities; samples table.
+- [ ] Annotation tool (`sip annotate`, Streamlit or Label Studio config) with subreddit hidden, timer, skip, wellbeing breaks.
+- [ ] 🛑 **Pilot labeling:** Ethan + annotator 2 label 100 items per core issue; compute α; revise ANNOTATION_GUIDE + issue definitions; repeat until α ≥ 0.6.
+- [ ] Draw `gold_dev` (~500).
+
+## Phase 3: Teacher labels (Feb, weeks 1–3) [A]
+- [ ] Prompt development on `gold_dev` only; freeze `prompts/stance_label_v2.md` + model IDs.
+- [ ] Bias-probe suite ("IssueCheck": party names, subreddit names, entity swaps, negation, quoting, sarcasm) and runner.
+- [ ] 🛑 `sip label --estimate` on 1k → approve → pilot run on 5k with ≥2 model families; report agreement with `gold_dev`, flip rates, cost.
+- [ ] 🛑 Draw + label `gold_infer` (~3–4k, 500 double-coded). Human hours: ~30–40.
+- [ ] 🛑 Full LLM labeling run (100k–300k) after pilot metrics pass SPEC §5 acceptance rule.
+- [ ] Dawid–Skene / Snorkel label model → soft labels.
+
+## Phase 4: Students (Feb week 4 – Mar week 2) [A]
+- [ ] GPU access set up (Great Lakes or cloud) 🛑 if paid.
+- [ ] Train architectures A, B, C (SPEC §6.2) on soft labels, 3 seeds; thread-split, out-of-community, out-of-time evals.
+- [ ] Ablations A1–A6, A8 (RESEARCH_PLAN §6).
+- [ ] Learning curves + routing comparison (E3).
+- [ ] Calibration (temperature scaling, multicalibration); model card.
+- [ ] `sip infer` over all candidates + 1% random recall audit.
+
+## Phase 5: Aggregation + the methods paper core (Mar) [A]
+- [ ] Implement estimators: CC, PCC, ACC, PACC, SLD (QuaPy), inverse-confusion, PPI, PPI++, stratified PPI, DSL, cascaded multi-group PPI, HB small-area model.
+- [ ] Semi-synthetic simulation harness (E1) with tests for unbiasedness on known truth.
+- [ ] 🛑 Label `gold_audit` (~10 subreddits × ~300). Human hours: ~25.
+- [ ] Run E1, E2, E4. Write `reports/estimators.md` with coverage tables.
+- [ ] Choose production estimator; `sip aggregate` writes `cells`.
+
+## Phase 6: Embeddings, endorsement, website (Apr) [B][W]
+- [ ] `sip embed`: reproduce W&A on 2016–2018 (validate vs released vectors), then 2023, 2024, 2025, 2026 windows; issue axes.
+- [ ] E5 (behavior vs text, dimensionality) and E6 (said vs endorsed, mobilization validation).
+- [ ] `sip validate` blocking checks; `sip export --web`.
+- [ ] Website v1: profiles, issue pages, map, compare, methods; editorial design; Lighthouse ≥ 90.
+- [ ] `/me` self-analysis: in-browser export parsing + community-mix view; optional ONNX student (int8) on own comments; CSP + no-network test.
+- [ ] 🛑 Public launch decision (QUESTIONS Q8).
+
+## Phase 7: Papers + extensions (May →)
+- [ ] Paper A draft (C1 + C2 + RQ3/RQ4); dataset card + release package (IDs + labels).
+- [ ] Paper B draft (C3 + C4).
+- [ ] 🛑 Submission targets confirmed (QUESTIONS Q2).
+- [ ] Stretch: E7 (Oct 7 decomposition; ban-bot natural experiment).
+- [ ] Extended issues (6 more) via target-conditioned student + 100-item pilots.
+- [ ] Bluesky extension (feeds/lists as communities) — separate spec.

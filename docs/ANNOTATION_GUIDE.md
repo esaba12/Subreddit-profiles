@@ -19,9 +19,11 @@ Same scale as the LLM prompt (prompts/stance_label_v1.md): `not_about`, `-2..+2`
 
 ## Process
 - **Pilot:** 100 items per core issue, both annotators. Compute Krippendorff's α (ordinal) per issue. Target α ≥ 0.6 for stance-direction; if lower, revise these rules and the issue definitions, then re-pilot. Record every revision in the changelog below.
-- **Gold set:** ~400 items per core issue (≈2,000 total), sampled **stratified**: 50% from keyword-matched comments, 25% from subreddits predicted extreme on the issue, 25% random political-sub comments (to catch `not_about` and missed keywords). Record the sampling stratum and weight for every item so estimates can be re-weighted.
-- **Agreement set:** 20% of gold is double-labeled.
-- **Time:** ~6–10 s per item for experienced annotators; budget ~4–6 hours per annotator per 1,000 items.
+- **Gold sets** (sizes and sampling in SPEC §3 step 4; every item carries its stratum and inclusion probability, assigned by `sip sample`, never hand-picked):
+  - `gold_dev` (~500): prompt development. The only gold you may discuss while iterating on prompts.
+  - `gold_infer` (~3,000–4,000): test set and statistical rectifier. 500 double-coded. Labeled **after** the prompt is frozen.
+  - `gold_audit` (~10 subreddits × ~300 on-topic comments): measures whether our confidence intervals are honest. Same rules; the UI hides which batch an item is from.
+- **Time:** budget ~30 s per item including context reading (≈8 h per 1,000 items). Total across all gold sets ≈ 50–60 coder-hours; this is the project's binding cost.
 
 ## Wellbeing
 This material includes hate and graphic war content, especially Israel/Palestine and Ukraine. Sessions ≤ 45 minutes, skip button always available, no obligation to label any item.
