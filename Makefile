@@ -29,7 +29,10 @@ reproduce-small:  ## run every built stage on the synthetic fixture (CPU; output
 	python3 scripts/make_fixture.py check
 	rm -rf $(SMALL)
 	uv run python scripts/make_fixture.py compress $(FIXTURE) $(SMALL)/raw/RC_2026-07.zst
-	@echo "reproduce-small: fixture ready in $(SMALL)/raw (no pipeline stages built yet)"
+	# Fixture-only salt: the data is fake. Real runs read SIP_AUTHOR_SALT from .env.
+	SIP_AUTHOR_SALT=fixture-only-salt uv run sip ingest --input $(SMALL)/raw/RC_2026-07.zst \
+		--out-dir $(SMALL)/parquet --runs-dir $(SMALL)/_runs
+	@echo "reproduce-small: done (stages built: ingest). Outputs in $(SMALL)/"
 
 clean-tmp:  ## delete debug samples (CLAUDE.md privacy rule 6)
 	rm -rf data/tmp/

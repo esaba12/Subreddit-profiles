@@ -31,9 +31,63 @@ def _not_built(stage: str, phase: str) -> NoReturn:
 @app.command()
 def ingest(
     months: Annotated[str, typer.Option(help="Month or range, e.g. 2026-07 or 2023-01..2026-12.")] = "",
+    raw_dir: Annotated[Path, typer.Option(help="Where RC_YYYY-MM*.zst dumps live.")] = Path("data/raw"),
+    out_dir: Annotated[Path, typer.Option(help="Parquet output root.")] = Path("data/parquet"),
+    runs_dir: Annotated[Path, typer.Option(help="Run manifests.")] = Path("data/derived/_runs"),
+    input_files: Annotated[
+        list[Path] | None, typer.Option("--input", help="Explicit dump file(s); skips discovery.")
+    ] = None,
+    subreddits: Annotated[
+        Path | None, typer.Option(help="File with one subreddit per line to keep (default: all).")
+    ] = None,
+    bots: Annotated[Path, typer.Option(help="Bot account list.")] = Path("config/bots.txt"),
+    batch_rows: Annotated[int, typer.Option(help="Rows per Parquet part.")] = 500_000,
 ) -> None:
-    """Step 1: stream zst NDJSON dumps → Parquet partitioned by month, with hashed authors."""
-    _not_built("ingest", "Phase 1")
+    """Step 1: stream zst NDJSON dumps → Parquet partitioned by month, with hashed authors.
+
+    Needs SIP_AUTHOR_SALT (environment or .env). Raw usernames never reach the output.
+    """
+    from sip.ingest.bots import load_bot_list
+    from sip.ingest.pipeline import discover_files, ingest_files, parse_months
+    from sip.settings import MissingSalt, author_salt_bytes
+
+    try:
+        hmac_key = author_salt_bytes()
+    except MissingSalt as e:
+        typer.echo(f"sip ingest: {e}", err=True)
+        raise typer.Exit(code=1) from e
+
+    if input_files:
+        paths = list(input_files)
+    elif months:
+        paths = discover_files(raw_dir, parse_months(months))
+    else:
+        typer.echo("sip ingest: give --months or --input", err=True)
+        raise typer.Exit(code=1)
+    if not paths:
+        typer.echo(f"sip ingest: no RC_*.zst files for {months!r} under {raw_dir}", err=True)
+        raise typer.Exit(code=1)
+
+    keep = None
+    if subreddits is not None:
+        lines = subreddits.read_text(encoding="utf-8").splitlines()
+        keep = frozenset(s.strip().lower().removeprefix("r/") for s in lines if s.strip())
+
+    stats = ingest_files(
+        paths,
+        out_dir,
+        hmac_key,
+        bot_list=load_bot_list(bots),
+        subreddits=keep,
+        batch_rows=batch_rows,
+        runs_dir=runs_dir,
+    )
+    typer.echo(
+        f"ingested {stats.written:,} rows from {stats.files} file(s) into {out_dir}/comments "
+        f"(duplicates {stats.duplicates}, bad lines {stats.bad_lines}, filtered {stats.filtered_out}, "
+        f"bots {stats.bots}, deleted authors {stats.deleted_authors}, removed {stats.removed}, "
+        f"repetitive authors {stats.repetitive_authors})"
+    )
 
 
 @app.command()
