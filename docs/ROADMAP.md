@@ -8,7 +8,7 @@ Legend: **[A]** feeds Paper A (methods + dataset), **[B]** feeds Paper B (CSS), 
 
 ## Phase 0: Foundations (Dec 2026)
 - [ ] 🛑 Answer docs/QUESTIONS.md (at least Q1–Q6).
-- [ ] 🛑 **Data preservation (~1.9 TB):** download Arctic Shift monthly RC/RS files 2023-01 → latest (2026-11 lands ~Dec 10–15) and, if seeded, the 2016–2018 months for embedding validation; see research/04-data-access.md "What to do in December". Record checksums in `data/raw/MANIFEST.tsv`. Time one month of ingest first.
+- [ ] 🛑 **Data preservation (MVP ~1.7 TB comments only, ~2.5 TB with submissions; PoC 229 GB raw, see DATA_DEADLINE.md):** download Arctic Shift monthly RC/RS files 2023-01 → latest (2026-11 lands ~Dec 10–15) and, if seeded, the 2016–2018 months for embedding validation; see research/04-data-access.md "What to do in December". Record checksums in `data/raw/MANIFEST.tsv`. Time one month of ingest first.
 - [ ] Check whether 2023-07…10 files carry real scores (sample); record result in research/04.
 - [ ] Ethan: lift the OpenAI $120/month cap, check OpenAI/Anthropic balances, optionally apply for AWS credits (docs/CREDITS.md §5).
 - [ ] Set up the home PC (CUDA, uv env, data drive) and the Mac (MPS) with the same code path.

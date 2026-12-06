@@ -24,12 +24,11 @@ Top 7 first (these block Phase 0–2); the rest can wait until the phase that ne
 ### Q3. ~~Faculty sponsor / advisor?~~ Decided: no (for now)
 Ethan wants this to stay a personal project: no sponsor, no university compute. Compute is his home PC (RTX 2080) + M4 MacBook, labeling on his YC starter-kit credits (docs/CREDITS.md). Revisit only if it turns into a paper that needs IRB or co-authors.
 
-### Q4. Who is annotator #2?
-Gold labeling is ~14 h for the PoC (~7 h each) and includes upsetting content.
-- **A. A friend, unpaid.**
-- B. Only Ethan + LLMs (no second human).
-- C. *(Optional, not planned)* a paid annotator.
-- **Rec: A.** B kills the agreement check that makes the human labels trustworthy.
+### Q4. ~~Who is annotator #2?~~ Decided: Ethan labels alone
+Ethan does all human labeling himself. Agreement is checked two ways instead of with a second person:
+- **Self-agreement:** he blindly re-labels a random 10–15% subset (shuffled, without seeing his first labels, ideally days later) and we report his test–retest agreement.
+- **Second LLM family:** a non-OpenAI labeler (Claude, or an open-weights model on the home PC) labels the same items as an independent agreement check.
+Caveat for a paper: reviewers usually expect two human annotators; this is a known limitation to state, and a second annotator can be added later.
 
 ### Q5. Spending cap?
 - **A. $0 out of pocket**: OpenAI credits for labels (PoC ≈ $30–110 of credits, MVP ≈ $310–1,060, out of $2,500), home PC for GPU.
@@ -70,7 +69,7 @@ Current list in config/issues.yaml (PoC 6 + MVP 12: Ukraine/Russia, China, US ro
 **Rec:** Bluesky: open firehose, research-friendly, while X charges per post read. Communities = custom feeds / lists / starter packs (needs its own spec).
 
 ### Q14. Data storage location.
-Downloads are ~1.9 TB (2023–2026 Arctic Shift), plus ~1–1.4 TB filtered Parquet; ~4 TB working disk is comfortable. Options: external SSD on your Mac / university storage (Turbo/Data Den via a sponsor) / cloud bucket (~$20–60/month). **Rec:** the home PC's data drive; download only the chosen subreddits month by month and keep filtered Parquet, so a new drive is only needed if space runs out. This one is urgent: the data may stop being available after March 2027.
+Downloads are ~1.7 TB comments only / ~2.5 TB with submissions (2023–2026 Arctic Shift; the PoC alone is 229 GB raw → ~5–20 GB Parquet, see SETUP_PC.md), plus ~1–1.4 TB filtered Parquet; ~4 TB working disk is comfortable. Options: external SSD on your Mac / university storage (Turbo/Data Den via a sponsor) / cloud bucket (~$20–60/month). **Rec:** the home PC's data drive; download only the chosen subreddits month by month and keep filtered Parquet, so a new drive is only needed if space runs out. This one is urgent: the data may stop being available after March 2027.
 
 ### Q15. Apply to Reddit for Researchers?
 Free BigQuery access with hashed IDs, but needs your sponsor, an ethics-board letter and a named subreddit list; no redistribution; 6-month lag. **Rec:** not now: it needs a faculty sponsor, and this is a personal project. Arctic Shift is the source.

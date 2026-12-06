@@ -237,7 +237,7 @@ flowchart TD
 
 ### Step 4: Human labels (~1,650 comments)
 
-**What:** Ethan and a friend (unpaid; a paid annotator is optional, not planned) label comments using the same scale, following [ANNOTATION_GUIDE.md](ANNOTATION_GUIDE.md). The subreddit name is hidden while labeling. Some comments are labeled by both people so we can measure agreement.
+**What:** Ethan labels comments himself (decided; QUESTIONS Q4). Agreement is checked by blindly re-labeling a random 10–15% subset and by a second LLM family, instead of a second person. He uses the same scale, following [ANNOTATION_GUIDE.md](ANNOTATION_GUIDE.md), with the subreddit name hidden while labeling.
 
 | Batch | Size | Purpose |
 |---|---|---|
@@ -509,7 +509,7 @@ The 2080 is old but plenty for base-size encoders: the PoC's training is roughly
 | GPU | $0 | home PC |
 | Storage | tens of GB | home PC / laptop |
 | Hosting (one profile page) | $0 | free tier |
-| Human labeling | **~14 h total** (~7 h each) | Ethan + a friend: the real cost |
+| Human labeling | **~14 h** plus a blind re-label of 10–15% | Ethan alone: the real cost |
 | **Cash** | **$0** | |
 
 One catch: Ethan's OpenAI account is capped at **$120/month** of usage. That's fine for the PoC but slows the MVP. The fix (reply to OpenAI's startup contact with the org ID) and the full credit breakdown are in [CREDITS.md](CREDITS.md).

@@ -10,7 +10,7 @@ Original deep-research report from the planning chat, updated for the pivot from
 ## Data access (verify: docs/research/04-data-access.md)
 - Confirmed from Reddit's own r/redditdev post (2026-09-30): no new public API access from **Oct 31, 2026**; removals start **Jan 12, 2027**; all remaining public access ends **March 2027**. Research route: Reddit for Researchers (BigQuery, needs affiliation + ethics letter + sponsor).
 - Build on **Arctic Shift** monthly dumps (through 2026-10; comments ~90–95% complete from 2026-10). Watchful1's Academic Torrents files, including per-subreddit top-40k, were taken down at Reddit's request in July 2026. Neither source is licensed by Reddit.
-- **Download what's needed in December**: Arctic Shift's future after March 2027 is uncertain. Details: [research/04-data-access.md](research/04-data-access.md).
+- **Download what's needed in December** (schedule: [DATA_DEADLINE.md](DATA_DEADLINE.md)): Arctic Shift's future after March 2027 is uncertain. Details: [research/04-data-access.md](research/04-data-access.md).
 - X: pay-per-use API at about $0.005 per post read, no academic tier. **Bluesky** is the cheap stand-in for phase 2.
 
 ## Prior work

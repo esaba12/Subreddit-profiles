@@ -10,7 +10,7 @@ Everything below was checked against live pages on 2026-12-05 unless marked othe
 1. **The Reddit API claim is correct, with more detail.** Reddit's own r/redditdev post (2026-09-30) says new public API access requests stop on **2026-10-31**. Access starts being removed for unregistered apps on **2027-01-12**. All remaining public access ends in **March 2027**, and Reddit gives no exact day. The research exception is **Reddit for Researchers (RFR)**: query-only access in BigQuery, a 5-year window that lags 6 months, hashed user IDs, deleted content removed, 1-year grants, and no redistribution. **(H)**
 2. **The plan to use Academic Torrents per-subreddit "top-40k" files no longer works.** Watchful1 took down all his Academic Torrents uploads **at Reddit's request on 2026-07-23/24**, including the per-subreddit files. Those files only ever covered up to 2024-12. **(H)**
 3. **Monthly whole-Reddit dumps are still published.** Arctic Shift (u/RaiderBDev) uploads them to Academic Torrents, and the latest is **2026-10**, released 2026-11-14. For 2023 you need the older bundle torrents. One is still listed and another is reachable only by magnet link. **(H)**
-4. **Arctic Shift's future after March 2027 is unknown.** It collects through Reddit's API. The maintainer said on 2026-10-09 he is "Not sure yet what exactly will happen." Since Reddit moved to non-monotonic comment IDs (fully live 2026-10-21), comment completeness is about **90-95%**, down from roughly 100%. **(H)**
+4. **Arctic Shift's future after March 2027 is unknown.** It collects through Reddit's API. The maintainer said on 2026-10-09 (issue #76) he is "Not sure yet what exactly will happen." Since Reddit moved to non-monotonic comment IDs (fully live 2026-10-21), comment completeness is about **90-95%**, down from roughly 100%. **(H)**
 5. **Score timing changes across 2023.** From 2023-11 onward, scores are re-fetched about **36 h after posting**. Scores for 2023-01 to 2023-10 were captured at varied times, and the original 2023-07 to 2023-10 release had scores of about 1. You must check the files you actually download (see §3). **(H/M)**
 6. **X** has been pay-per-use since 2026-02-06: **$0.005 per post read**, capped at 3M post reads a month, with no academic tier. EU researchers may get free access under DSA Art. 40 once X's accepted action plan takes effect. **Bluesky**'s Jetstream live tail is free with no authentication. Its history replay (Jetstream v2, launched 2026-08-13) needs a free API key and is metered by bytes. **(H/M)**
 
@@ -191,14 +191,14 @@ Assumptions:
 
 | Item | Estimate |
 |---|---|
-| Raw RC download, 2023-01 to 2026-12 | ~1.8-1.9 TB. Optionally add RS for post titles and context: ~0.7-0.8 TB |
+| Raw RC download, 2023-01 to 2026-12 | ~1.7 TB comments only; ~2.5 TB with submissions (RS, for post titles and context) |
 | Decompressed JSON volume, streamed only and never written | ~15-17 TB |
 | Filtered output, all fields useful for modeling (id, link_id, parent_id, subreddit, author, created_utc, score, controversiality, `_meta` flags, body) | ~10.5-12 B rows × ~90-120 B/row ≈ **1.0-1.4 TB Parquet** |
 | Filtered output, metadata only (no body) | ~0.3-0.4 TB |
 | Working disk | **4 TB NVMe** is comfortable. 2.5 TB is the minimum if you stream: download one month, filter it, delete it |
 | CPU, single pass | Dominated by zstd decompression plus JSON parsing. About **40-100 core-hours** with Python+orjson. Each monthly file is one stream, so run one process per file, about 46-48 files in parallel. **~3-8 h wall time on 16-32 cores**; a Rust or simdjson pipeline would be ~3x faster |
 | RAM | ~2-4 GB per worker (2 GB zstd window plus buffers) |
-| Download time | ~1.9 TB takes ~11 h at 50 MB/s and ~2.2 days at 10 MB/s. The older bundle torrents may be poorly seeded |
+| Download time | ~1.7 TB (comments only) takes ~10 h at 50 MB/s and ~2 days at 10 MB/s; ~2.5 TB with submissions takes proportionally longer. The older bundle torrents may be poorly seeded |
 | GPU, for later embedding or classification | 11 B comments is too many to encode in full. Sample, or aggregate per user and subreddit first |
 
 The first step should be a pilot: time one month, such as RC_2025-06 at 38 GB and 321 M comments, on the target machine, then scale the estimates from there.
@@ -207,7 +207,7 @@ The first step should be a pilot: time one month, such as RC_2025-06 at 38 GB an
 
 ## What to do in December (checklist)
 
-> Per CLAUDE.md, every download over 50 GB is a 🛑: Ethan must approve the plan and its size (~1.9 TB RC, plus optional RS) before anything starts. Usernames must be HMAC-hashed at ingest. Rebuilt flair labels are user-level data, so keep them inside the pipeline only and never export them (privacy rules 1, 2 and 6).
+> Per CLAUDE.md, every download over 50 GB is a 🛑: Ethan must approve the plan and its size (~1.7 TB RC; ~2.5 TB with RS) before anything starts. Usernames must be HMAC-hashed at ingest. Rebuilt flair labels are user-level data, so keep them inside the pipeline only and never export them (privacy rules 1, 2 and 6).
 
 - [ ] 🛑 **Get Ethan's approval, then download soon, before more sources disappear:**
   - Monthly torrents 2024-04 to 2026-10, from the Arctic Shift `download_links.md`

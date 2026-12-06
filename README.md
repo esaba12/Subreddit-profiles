@@ -18,6 +18,9 @@ There is **no lookup of other users**. See the privacy rules in [CLAUDE.md](CLAU
 | [docs/SPEC.md](docs/SPEC.md) | Full build spec: data, pipeline, models, scoring, web |
 | [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) | Research questions, experiments, baselines, ablations, budget |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases as checkboxes, 🛑 = stop and ask Ethan |
+| [docs/DATA_DEADLINE.md](docs/DATA_DEADLINE.md) | **Download schedule** before the Reddit API closes (PoC by Fri Dec 11) |
+| [docs/SETUP_PC.md](docs/SETUP_PC.md) | Home PC setup (WSL2, CUDA, 8 GB training settings, storage plan) |
+| [docs/research/related-work.md](docs/research/related-work.md) | 28 verified related papers and the gap |
 | [docs/CREDITS.md](docs/CREDITS.md) | Free credits and the $0 compute/labeling plan |
 | [docs/QUESTIONS.md](docs/QUESTIONS.md) | Open decisions only Ethan can make |
 | [docs/research/](docs/research/) | Literature and data-access dives with citations |
