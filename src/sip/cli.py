@@ -76,7 +76,7 @@ def ingest(
     stats = ingest_files(
         paths,
         out_dir,
-        salt,
+        hmac_key,
         bot_list=load_bot_list(bots),
         subreddits=keep,
         batch_rows=batch_rows,
