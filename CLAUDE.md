@@ -19,7 +19,8 @@ This is a **research project first** (target: a methods + dataset paper and a CS
 - Python 3.12, `uv` for env, `ruff` + `pyright`, `pytest`.
 - Data: zstd NDJSON dumps → Parquet (partitioned by month) → DuckDB for queries; `polars` for transforms.
 - ML: PyTorch, Hugging Face `transformers`, DeBERTa-v3 (base, then large); `sentence-transformers` (bge/e5-small) for relevance; `numpyro` for the hierarchical model; `ppi_py` / own code for PPI estimators; `quapy` for quantification baselines; Weights & Biases or MLflow for tracking.
-- Labeling: Anthropic Message Batches API via `anthropic` SDK; prompts in `prompts/`, versioned.
+- Labeling: OpenAI Batch API via the `openai` SDK, paid with Ethan's startup credits (models in `config/issues.yaml`, budget in docs/CREDITS.md); optional second family via `anthropic` or a local open-weights model. Prompts in `prompts/`, versioned.
+- Compute: home PC (RTX 2080 8 GB, CUDA fp16) is the main trainer and bulk-inference box and holds the data drive; M4 MacBook Pro (MPS) for dev and small runs. Code must auto-detect cuda/mps/cpu. No university resources.
 - Web: Next.js (static export) + TypeScript; precomputed JSON/Parquet from the pipeline; self-analysis in a Web Worker. Hosted on Vercel or Cloudflare Pages.
 
 ## Layout (target)

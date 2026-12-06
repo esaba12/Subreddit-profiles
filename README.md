@@ -18,6 +18,7 @@ There is **no lookup of other users**. See the privacy rules in [CLAUDE.md](CLAU
 | [docs/SPEC.md](docs/SPEC.md) | Full build spec: data, pipeline, models, scoring, web |
 | [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) | Research questions, experiments, baselines, ablations, budget |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases as checkboxes, 🛑 = stop and ask Ethan |
+| [docs/CREDITS.md](docs/CREDITS.md) | Free credits and the $0 compute/labeling plan |
 | [docs/QUESTIONS.md](docs/QUESTIONS.md) | Open decisions only Ethan can make |
 | [docs/research/](docs/research/) | Literature and data-access dives with citations |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | The original feasibility report (Dec 2026) |

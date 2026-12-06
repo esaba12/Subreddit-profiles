@@ -31,7 +31,7 @@ Details, dates and verification: [research/04-data-access.md](research/04-data-a
 | Arctic Shift monthly dumps (whole-Reddit RC/RS files, zst NDJSON) | **primary** 2023→2026-10 (2026-11 due mid-Dec) | ~1.82 TB of comment files for 2023–2026 (~14B comments); filter to our universe at ingest. Scores re-fetched ~36 h after posting since 2023-11. From 2026-10, comments only ~90–95% complete (Reddit ID change). Future after March 2027 uncertain. |
 | Arctic Shift API + per-subreddit download tool | spot checks, small backfills | dynamic rate limits, no uptime guarantee |
 | Academic Torrents | 2005–2024-12 bundle (2016–2018 for Waller & Anderson validation) | Watchful1 removed all his torrents incl. per-subreddit top-40k at Reddit's request (Jul 2026); older bundles may be unseeded |
-| Reddit for Researchers (BigQuery) | backup / legitimacy route | free, needs university affiliation + ethics letter + sponsor + named subreddits; hashed IDs, 6-month lag, no redistribution; scores not confirmed |
+| Reddit for Researchers (BigQuery) | not used (needs a faculty sponsor; personal project) | free, needs university affiliation + ethics letter + sponsor + named subreddits; hashed IDs, 6-month lag, no redistribution; scores not confirmed |
 | Waller & Anderson (2021) release (`github.com/CSSLab/social-dimensions`) | baseline community embeddings + scores (≤2018) | 150-d, 10k subreddits; no license file: cite, don't redistribute |
 | Public stance datasets (P-Stance, SemEval-2016, VAST, Ali et al. 2025 Reddit I/P set: 9,969 comments) | out-of-domain baselines, I/P test set | Ali et al. repo has no license (Kaggle source is ODC-By): use for evaluation, ask authors before redistributing |
 | r/PoliticalCompassMemes flairs | weak, self-reported labels (rough) | Colacrai et al. (WWW '24) set is 2020–22 with anonymized users, so not joinable; rebuild from `author_flair_text` in the dumps, in memory, aggregates only |
@@ -123,7 +123,8 @@ Freeze prompt + model IDs **before** drawing `gold_infer` (R2 §5).
 ### Step 5: `sip label` (LLM annotation)
 - One request per comment covering all active issues (prompt `prompts/stance_label_v1.md`), JSON schema output, temperature 0, prompt caching on the static system prompt, Batch API.
 - **Probabilities, not just labels:** request the label distribution via (a) K=5 samples at T=0.7 on a 10% subset for calibration study, and/or (b) a verbalized confidence field; store as `p_json`. Soft labels are used in distillation (§6.3).
-- **Multi-labeler subset:** 10k comments labeled by ≥3 labelers (Claude Haiku, a stronger Claude model, an open-weights model such as Qwen/Llama 8B–70B instruct) to study disagreement and to enable a Dawid–Skene label model.
+- **Labelers (paid with Ethan's OpenAI credits, docs/CREDITS.md):** primary `gpt-6.1-terra`, cheap `gpt-6-luna`, reference `gpt-6.2-sol` (models and batch prices in `config/issues.yaml`). Optional second family: Claude Haiku 5.5 (if Anthropic credits remain) or an open-weights 7–8B instruct model on the home PC.
+- **Multi-labeler subset:** 10k comments labeled by ≥3 labelers (terra, sol, and the second family) to study disagreement and to enable a Dawid–Skene label model.
 - **Budget guard:** `sip label --estimate` counts tokens with the provider's token counter on a 1k sample, extrapolates, prints $ with ±20%, and exits. `--run` requires `--approve <estimate_id>`. Hard cap from `config/budget.yaml`. 🛑 Ethan approves every paid run.
 - **Bias probes** (cheap, run on 1k): counterfactual rewrites that (i) insert/remove party names, (ii) add the subreddit name, (iii) swap target entities (Israel↔Palestine, Russia↔Ukraine) in symmetric templates. Report label flip rates (RQ3).
 
@@ -149,7 +150,7 @@ Writes the website bundle (`web/public/data/`): `subreddits.json`, per-subreddit
 
 ## 4. Issues
 
-Defined in `config/issues.yaml`: core = israel_palestine, guns, abortion, immigration, ukraine_russia; extended = economy_taxes, us_role_abroad, climate_energy, trans_rights, policing, healthcare. Each has two positions in policy terms (no party names), keywords, and expected-lean seed subreddits used only for validation and axis seeding.
+Defined in `config/issues.yaml` (v2, 18 issues). `tier: poc` (6) = israel_palestine, guns, abortion, immigration, healthcare, capitalism_socialism. `tier: mvp` (12 more) = ukraine_russia, china, us_role_abroad, taxes_spending, labor_unions, housing, climate_energy, ai_regulation, policing, drug_policy, free_speech, trans_rights. PoC issues get the full human gold set; MVP additions get a lighter one (~100 labels each) until promoted. Earlier docs' "core 5" now means the PoC 6. Each has two positions in policy terms (no party names), keywords, and expected-lean seed subreddits used only for validation and axis seeding.
 
 Adding an issue requires: definitions, 100-item pilot with α ≥ 0.6, prompt examples, and relevance recall ≥ 0.9 measured. The target-conditioned student (§6.2 option C) is what makes adding issues cheap.
 
@@ -297,17 +298,23 @@ Next.js static export, TypeScript, D3/Observable Plot for charts, onnxruntime-we
 
 ## 12. Budget (estimates, to be confirmed by `--estimate` runs)
 
-| Item | Estimate |
-|---|---|
-| LLM labeling, 150k comments × 1 labeler, batch + caching | ~$20–150 depending on model price |
-| Multi-labeler 10k subset with a stronger model | ~$30–100 |
-| Bias probes, calibration samples | < $20 |
-| GPU: training (≈20 runs × 2–4 h) + inference (≈15 h) | ~60–100 GPU-h: free on UMich Great Lakes with an advisor's account, else ~$100–200 cloud |
-| Storage: ~1.9 TB downloads + 1.0–1.4 TB filtered Parquet (≈4 TB working disk) | external SSD or university storage |
-| Hosting | $0–25/month |
-| Human labeling | ~10–15 h per annotator (unpaid) or ~$300–600 if paid |
+Personal project: no university resources. Full breakdown in [CREDITS.md](CREDITS.md).
 
-Total cash if no university resources: roughly **$300–700**.
+| Item | Estimate | Paid by |
+|---|---|---|
+| LLM labels, PoC (50k terra + 50k luna + 5k sol) | ≈ $30–110 | OpenAI credits |
+| LLM labels, MVP (300k terra + 2M luna + 20k sol + prompt variants) | ≈ $310–1,060 | OpenAI credits ($2,500, expire Aug 1 2027; $120/month cap until raised) |
+| GPU: training (≈20 runs) + bulk inference | home PC (RTX 2080 8 GB, CUDA fp16): main trainer + bulk inference; M4 MacBook Pro 24 GB: dev + small runs; cloud GPU on AWS credits only if needed | $0 |
+| Storage | per-subreddit, month-by-month downloads, filtered Parquet on the home PC's data drive | $0 unless more disk is needed |
+| Hosting | free tier | $0 |
+| Human labeling | PoC ~14 h total; MVP ~50–60 h total (Ethan + a friend, unpaid) | time |
+
+**Cash: $0 out of pocket.**
+
+### 12.1 Compute notes
+- Home PC: Turing GPU, so fp16 (no bf16). DeBERTa-v3-base fits at batch ~8–16, max_len 256; use gradient accumulation and gradient checkpointing; watch for fp16 overflow in DeBERTa (fall back to fp32 for the attention if loss goes NaN). ModernBERT-base is the faster alternative (SDPA attention; no flash-attn on Turing). 16 GB system RAM: stream Parquet in batches with polars/pyarrow, never load a full month into memory.
+- Mac: PyTorch MPS for small runs and debugging; same code path with `device` auto-detect.
+- The large-model student (option D) is out of scope on this hardware except as a tiny LoRA experiment.
 
 ---
 

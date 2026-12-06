@@ -51,8 +51,8 @@ Abortion           (not enough data: 31 authors)
 ```mermaid
 flowchart LR
     A[Reddit archive<br/>millions of comments] --> B[Find on-topic comments<br/>per issue]
-    B --> C[LLM labels a sample<br/>~20k comments]
-    B --> H[Humans label a smaller sample<br/>~1,200 comments]
+    B --> C[LLM labels a sample<br/>~50k comments]
+    B --> H[Humans label a smaller sample<br/>~1,650 comments]
     C --> D[Train a small fast model<br/>on the LLM labels]
     D --> E[Small model labels<br/>every on-topic comment]
     H -.checks & corrects.-> C
@@ -65,9 +65,9 @@ Three tiers of labelers, from expensive and trustworthy to cheap and fast:
 
 | Tier | Who labels | How many | Cost per label | Trust |
 |---|---|---|---|---|
-| 1 | Humans (Ethan + one more person) | ~1,200 in the PoC | ~30 seconds of a person's time | the reference |
-| 2 | An LLM (e.g. Claude Haiku) | ~20,000 in the PoC | ~$0.0001 | good, but has biases we measure |
-| 3 | A small distilled model (DeBERTa) | every on-topic comment (hundreds of thousands to millions) | ~free | decent, inherits the LLM's mistakes plus its own |
+| 1 | Humans (Ethan + one more person) | ~1,650 in the PoC | ~30 seconds of a person's time | the reference |
+| 2 | An LLM (OpenAI `gpt-6.1-terra`, paid with Ethan's startup credits) | ~50,000 in the PoC | ~$0.0005 | good, but has biases we measure |
+| 3 | A small distilled model (DeBERTa or ModernBERT) | every on-topic comment (hundreds of thousands to millions) | ~free | decent, inherits the LLM's mistakes plus its own |
 
 Each tier checks the one below it. The final score uses all three. That chain of checks is what makes the error bars honest (§7).
 
@@ -87,7 +87,7 @@ Every term used below, in one place.
 - **LLM:** large language model (Claude, GPT and so on). Here it's used as a fast, cheap annotator.
 - **Gold labels / gold set:** comments labeled by humans, treated as ground truth.
 - **Distillation:** training a small model to imitate a big one. The LLM is the "teacher", the small model is the "student". The student is thousands of times cheaper to run.
-- **DeBERTa:** a well-known small text model (~100–400M parameters) that's very good at classification after fine-tuning. Fits on one GPU.
+- **DeBERTa / ModernBERT:** well-known small text models (~150–400M parameters) that are very good at classification after fine-tuning. The base sizes train on Ethan's home PC (RTX 2080) or his MacBook.
 - **Soft labels:** instead of the teacher saying "this is +1", it says "60% +1, 30% 0, 10% +2". Training on these passes along the teacher's uncertainty.
 - **Error bar / confidence interval (CI):** a range that should contain the true value most of the time. A "90% interval" should contain the truth 9 times out of 10.
 - **Coverage:** how often the error bars actually contain the truth, when you check against cases where you know the truth. If your 90% bars only cover 60% of the time, they're lying. **Coverage is the main thing we test.**
@@ -104,21 +104,48 @@ Every term used below, in one place.
 
 ## 4. The proof of concept
 
-The full project is 5+ issues × thousands of subreddits × years of data. The **proof of concept (PoC)** is the smallest version that still answers the key question: *can we produce subreddit-level issue scores whose error bars are honest, and are they meaningfully better than the naive approach?*
+The full project is 18 issues × thousands of subreddits × years of data. The **proof of concept (PoC)** is the smallest version that still answers the key question: *can we produce subreddit-level issue scores whose error bars are honest, and are they meaningfully better than the naive approach?*
 
 ### PoC scope
 
 | | PoC | Full project |
 |---|---|---|
-| Issues | **3**: Israel/Palestine (hard, cuts across left/right), guns (easier, partisan), abortion (easier, partisan) | 5, then 11 |
+| Issues | **6**: Israel/Palestine (hard, cuts across left/right), guns and abortion (easier, partisan), immigration, healthcare, capitalism vs socialism (economic) | **18** (list below) |
 | Subreddits | **~300**: the most active subs with real political discussion, plus every "seed" sub from issues.yaml (r/guns, r/prolife, r/Palestine, r/Israel and so on) | 2,000–5,000 |
 | Time | **3 months**: Jul–Sep 2026 (recent, complete, and with the cleaner score timing; see §5) | Jan 2023 → now, monthly |
-| LLM labels | **~20,000 comments** | 100k–300k |
-| Human labels | **~1,200 comments** (pilot 150, dev 150, test/correction 600, audit 300) | ~6,000–7,500 |
-| Small model | DeBERTa-v3-base, one multi-issue model | several architectures compared |
+| LLM labels | **~50,000 comments** (free: OpenAI credits) | 300k main + ~2M cheap-model labels |
+| Human labels | **~1,650 comments** (pilot 300, dev 150, test/correction 900, audit 300) | ~6,000–8,000 |
+| Small model | DeBERTa-v3-base or ModernBERT-base, one multi-issue model, trained on the home PC | several architectures compared |
 | Output | a table of cell scores + error bars, an evaluation report, one simple profile page | public site + two papers |
 
-The three issues are chosen to span difficulty. If the method works on guns and abortion but struggles on Israel/Palestine, that's a finding, not a failure: the best published Israel/Palestine Reddit classifier gets about 73% macro-F1 ([RESEARCH.md](RESEARCH.md)). Macro-F1 is the average accuracy-style score across classes.
+The six issues span difficulty and type (social, economic, foreign policy). If the method works on guns and abortion but struggles on Israel/Palestine, that's a finding, not a failure: the best published Israel/Palestine Reddit classifier gets about 73% macro-F1 ([RESEARCH.md](RESEARCH.md)). Macro-F1 is the average accuracy-style score across classes.
+
+### The 18 issues
+
+All defined in policy terms (no party names) in [config/issues.yaml](../config/issues.yaml). Each has a "+" side and a "−" side; the sign is just a direction.
+
+| Group | Issue | + side | − side | In PoC? |
+|---|---|---|---|---|
+| Foreign policy | Israel / Palestine | pro-Israel | pro-Palestine | ✅ |
+| | Ukraine / Russia | pro-Ukraine | pro-Russia or anti-involvement | |
+| | China policy | hawkish | engagement | |
+| | America's role abroad | internationalist | non-interventionist | |
+| Economic | Capitalism vs socialism | pro-capitalism | pro-socialism | ✅ |
+| | Healthcare system | public (single-payer, public option) | market / private insurance | ✅ |
+| | Taxes & spending | smaller government | bigger government | |
+| | Labor, unions & wages | pro-labor | pro-employer / market wages | |
+| | Housing & zoning | build more (YIMBY) | restrict building / rent control | |
+| Social | Abortion | pro-choice | pro-life | ✅ |
+| | Guns | gun rights | gun control | ✅ |
+| | Immigration | pro-immigration | restrictionist | ✅ |
+| | Policing & criminal justice | reform | law-and-order | |
+| | Drug policy | liberalize | prohibition | |
+| | Transgender policy | supportive | restrictive | (last, extra safeguards) |
+| Tech & science | Climate & energy | pro climate action | skeptical | |
+| | AI regulation | pro-regulation | anti-regulation / accelerationist | |
+| | Speech & content moderation | speech-maximalist | pro-moderation | |
+
+Adding issues is cheap on the LLM side (one call labels all 18 at once) but each issue needs its own human check set. That's why the PoC starts with 6. The MVP adds the other 12 with a lighter human check (~100 labels each), marked as such on the site.
 
 ### What the PoC proves (if it works)
 
@@ -139,7 +166,7 @@ Exact success numbers are in §8.
 - **Reddit's official API is closing.** Reddit's own announcement (r/redditdev, Sep 30 2026): no new access requests after Oct 31 2026, removals start Jan 12 2027, all remaining public access ends March 2027.
 - **Arctic Shift** is a free archive that has collected Reddit since 2023 and publishes monthly dump files, currently through Oct 2026. Its future after March 2027 is uncertain, so **we download what we need now**.
 - The older per-subreddit archive files (Watchful1's on Academic Torrents) were **taken down at Reddit's request in July 2026**.
-- **Reddit for Researchers** is an official academic program (data through Google BigQuery). It needs a faculty sponsor and an ethics letter. It's a good backup and legitimacy route later.
+- **Reddit for Researchers** is an official academic program (data through Google BigQuery). It needs a faculty sponsor and an ethics letter, so it's off the table while this stays a personal project.
 
 ### What a comment looks like in the dump
 
@@ -169,7 +196,7 @@ The full 2023–2026 comment archive is ~1.8 TB compressed. For the PoC we pull 
 flowchart TD
     R[All comments in 300 subs × 3 months] --> F[Step 1: relevance filter<br/>keywords + similarity search]
     F --> S[Step 2: draw samples<br/>with known probabilities]
-    S --> L[Step 3: LLM labels ~20k]
+    S --> L[Step 3: LLM labels ~50k]
     S --> HU[Step 4: humans label ~1.2k]
     L --> T[Step 5: train small model<br/>on LLM soft labels]
     T --> P[Step 6: small model labels<br/>all on-topic comments]
@@ -193,11 +220,13 @@ flowchart TD
 
 **Why:** the statistics in §7 only give correct answers if we know how the human-labeled comments were chosen. If we hand-picked "interesting" comments, the correction would be biased. Recording the probabilities lets the math reweight everything properly.
 
-### Step 3: LLM labels (~20,000 comments)
+### Step 3: LLM labels (~50,000 comments)
 
 **What:** send each comment, with its post title and parent comment for context, to an LLM with our labeling prompt ([prompts/stance_label_v1.md](../prompts/stance_label_v1.md)). The prompt asks for each issue: not about, or −2…+2, plus flags (uncertain, sarcastic, hostile). It's done in bulk through the Batch API.
 
-**Why an LLM:** humans can't label 20,000 comments cheaply; an LLM can, for about $2–10. Published work finds LLM labels for stance are usable ([research 02, §1](research/02-llm-annotation-distillation-inference.md)). The closest prior project, on Israel–Gaza Reddit comments, found GPT-4o-mini labels 87% accurate against a human (Oded 2026).
+**Which LLM:** OpenAI's `gpt-6.1-terra` through the Batch API (half price), paid entirely with Ethan's $2,500 OpenAI startup credits ([CREDITS.md](CREDITS.md)). A cheaper model (`gpt-6-luna`) labels the same comments for comparison, and a stronger one (`gpt-6.2-sol`) labels 5,000 as a reference. A non-OpenAI labeler (Claude via any remaining Anthropic credits, or a free open-weights model on the home PC) is optional; it helps the bias analysis but isn't needed for the PoC.
+
+**Why an LLM:** humans can't label 50,000 comments cheaply; an LLM can, for roughly $30–110 of credits. Published work finds LLM labels for stance are usable ([research 02, §1](research/02-llm-annotation-distillation-inference.md)). The closest prior project, on Israel–Gaza Reddit comments, found GPT-4o-mini labels 87% accurate against a human (Oded 2026).
 
 **Known LLM failure modes we design around** ([research 02](research/02-llm-annotation-distillation-inference.md)):
 
@@ -206,24 +235,24 @@ flowchart TD
 - **The subreddit name is a shortcut:** if the LLM sees "r/Conservative" it may read stances in. So the prompt says not to use it, and the small model never sees it.
 - We run a cheap **bias test**: rewrite a few hundred comments, swapping "Israel" ↔ "Palestine" or adding a party name, and count how often the label flips when it shouldn't.
 
-### Step 4: Human labels (~1,200 comments)
+### Step 4: Human labels (~1,650 comments)
 
-**What:** Ethan and a second person label comments using the same scale, following [ANNOTATION_GUIDE.md](ANNOTATION_GUIDE.md). The subreddit name is hidden while labeling. Some comments are labeled by both people so we can measure agreement.
+**What:** Ethan and a friend (unpaid; a paid annotator is optional, not planned) label comments using the same scale, following [ANNOTATION_GUIDE.md](ANNOTATION_GUIDE.md). The subreddit name is hidden while labeling. Some comments are labeled by both people so we can measure agreement.
 
 | Batch | Size | Purpose |
 |---|---|---|
-| Pilot | 150 (50 per issue), both annotators | Check the rules are clear: do we agree? Fix the guide if not |
+| Pilot | 300 (50 per issue), both annotators | Check the rules are clear: do we agree? Fix the guide if not |
 | Dev | 150 | Used to write and fix the LLM prompt. The **only** human labels we're allowed to look at while tuning |
-| Test / correction | 600 (200 per issue), 20% double-labeled | Measures LLM and model accuracy, and feeds the correction math in §7 |
+| Test / correction | 900 (150 per issue), 20% double-labeled | Measures LLM and model accuracy, and feeds the correction math in §7 |
 | Audit | 300 (e.g. 6 subreddit-issue cells × 50) | Known-truth subreddits for checking the error bars |
 
-**Why humans at all:** the LLM is the thing we're checking. Without human labels we'd have no way to know if it's biased, and no way to correct its bias. Humans are the "ground truth", imperfect too, which is why we measure how often two humans agree. **Time:** at ~30 seconds per comment, ~1,200 labels is about 10 hours, split between two people.
+**Why humans at all:** the LLM is the thing we're checking. Without human labels we'd have no way to know if it's biased, and no way to correct its bias. Humans are the "ground truth", imperfect too, which is why we measure how often two humans agree. **Time:** at ~30 seconds per comment, ~1,650 labels is about 14 hours, split between two people (~7 h each).
 
 ### Step 5: Train the small model (distillation)
 
-**What:** fine-tune DeBERTa-v3-base on the 20,000 LLM-labeled comments. For each issue, it predicts whether the comment is on topic and, if so, the stance (−2…+2). We train it on the LLM's **soft labels** (its probabilities), not just its top answer.
+**What:** fine-tune DeBERTa-v3-base (or ModernBERT-base, which is faster; we'll try both) on the 50,000 LLM-labeled comments. For each issue, it predicts whether the comment is on topic and, if so, the stance (−2…+2). We train it on the LLM's **soft labels** (its probabilities), not just its top answer.
 
-**Why not just use the LLM for everything?** Scale and cost. The PoC's few hundred thousand on-topic comments would be affordable with the LLM. The full project's tens of millions, re-run every time we change something, wouldn't be. The small model runs over a million comments in under an hour on one GPU, and it can run in a web browser (useful for the self-analysis feature). The PoC proves the distillation works before we need it at scale. A known catch: the student copies the teacher's mistakes ([research 02, §2](research/02-llm-annotation-distillation-inference.md)). That's fine, because §7 corrects for it.
+**Why not just use the LLM for everything?** Scale and cost. The PoC's few hundred thousand on-topic comments would be affordable with the LLM. The full project's tens of millions, re-run every time we change something, wouldn't be. The small model runs over a million comments in roughly an hour on Ethan's home GPU (estimate, to be measured), and it can run in a web browser (useful for the self-analysis feature). The PoC proves the distillation works before we need it at scale. A known catch: the student copies the teacher's mistakes ([research 02, §2](research/02-llm-annotation-distillation-inference.md)). That's fine, because §7 corrects for it.
 
 ### Step 6: Label everything with the small model
 
@@ -284,7 +313,7 @@ What would humans alone give? 100 human labels alone give 64% ± 8 points. So th
 
 ### 7.4 The real problem: we can't afford 100 human labels per subreddit
 
-The toy assumed 100 human labels *for this one subreddit*. In the full project there are thousands of subreddits × 5 issues × many months: tens of thousands of cells. Human labels can't cover each one. This is where the **three-tier cascade** comes in, which is the method we're proposing as new ([RESEARCH_PLAN C1](RESEARCH_PLAN.md); [research 02, §5–6](research/02-llm-annotation-distillation-inference.md)):
+The toy assumed 100 human labels *for this one subreddit*. In the full project there are thousands of subreddits × 18 issues × many months: tens of thousands of cells. Human labels can't cover each one. This is where the **three-tier cascade** comes in, which is the method we're proposing as new ([RESEARCH_PLAN C1](RESEARCH_PLAN.md); [research 02, §5–6](research/02-llm-annotation-distillation-inference.md)):
 
 ```
  Tier 3: small model       labels every comment in r/X            → raw average
@@ -369,7 +398,7 @@ flowchart LR
 | 5 | **Naive is wrong** | Naive average misses the audit-cell truth by ≥ 0.1 net stance in at least some cells, *or* under-covers in simulation | Shows the correction is needed at all |
 | 6 | **Corrected is right** | Corrected scores within ±0.15 net stance of audit truth; in simulation, **90% bars cover 85–95% of the time** | The core claim |
 | 7 | Sanity | ≥ 90% of seed subreddits come out on the expected side; guns/abortion correlate with Waller & Anderson at Spearman ρ ≥ 0.6 | Common sense + outside validation |
-| 8 | Cost | ≤ $50 cash, ≤ ~12 hours human labeling each | It's a PoC |
+| 8 | Cost | **$0 out of pocket** (≤ ~$110 of OpenAI credits), ≤ ~8 hours human labeling each | It's a PoC |
 
 **PoC "works"** = 1–4 pass for at least guns and abortion, 6 passes in simulation, and 5 shows a real gap. Israel/Palestine failing check 2 is acceptable and reportable.
 
@@ -435,7 +464,7 @@ This also answers the original "political compass" question with data. If all is
 - Masstagger, a tool that tagged Reddit users by which subs they posted in, was pulled and shut down.
 - In March 2026 Reddit itself banned "guilt by association" auto-ban bots.
 
-**IRB:** before the human labeling, get a determination from UMich's ethics board (likely "not human-subjects research" or exempt, since it's public aggregate data). A faculty sponsor makes this easier. Labelers will see hateful and violent content, so the annotation guide has session limits and a skip button.
+**IRB (optional for now):** this is a personal project, not university research, so there's no ethics-board step up front. If it later becomes a paper, some venues ask about ethics review; the design (public data, aggregates only, scrambled usernames, no individual outputs) is built to pass one, and getting a determination can happen then. Labelers will see hateful and violent content, so the annotation guide has session limits and a skip button either way.
 
 ### Risks
 
@@ -460,16 +489,30 @@ This also answers the original "political compass" question with data. If all is
 
 ## 11. Costs and timeline
 
-### PoC costs
+### Compute: what runs where
 
-| Item | Estimate | Note |
+| Machine | Role |
+|---|---|
+| **Home PC** (RTX 2080, 8 GB VRAM; i7-8700K; 16 GB RAM) | **Main trainer and bulk labeler.** Fine-tunes the small model with CUDA in fp16 (DeBERTa-v3-base fits at batch ~8–16, 256 tokens; gradient accumulation makes the effective batch bigger) and runs it over every comment. Also the home for the data drive. |
+| **M4 MacBook Pro** (24 GB) | Development, quick experiments, small training runs, the annotation tool, writing. |
+| **OpenAI API (credits)** | All LLM labeling, via the Batch API. |
+| **Cloud GPU (optional)** | Only if full-scale MVP inference is too slow at home; paid with AWS credits *if* the Activate application is approved. |
+
+The 2080 is old but plenty for base-size encoders: the PoC's training is roughly an hour or two and labeling a few hundred thousand comments well under an hour (estimates; we'll measure). The MVP's tens of millions of comments would take on the order of a day or two of GPU time at home, run overnight.
+
+### PoC costs: $0 out of pocket
+
+| Item | Estimate | Paid by |
 |---|---|---|
-| LLM labeling, ~20k comments × ~750 tokens | **~$2–10** | Claude Haiku 5.5 is listed at $0.10 / $0.50 per million input/output tokens, with a 50% batch discount ([research 02, §5](research/02-llm-annotation-distillation-inference.md)). That price wasn't fully confirmed, and the tool prints an estimate and waits for Ethan's OK first |
-| Bias tests + a second LLM on a subset | ~$5–15 | |
-| GPU: train DeBERTa (~1 h) + label a few hundred thousand comments (~1 h) | **$0–20** | Free on UMich's Great Lakes cluster with a sponsor, otherwise a few hours of a rented GPU |
-| Storage | tens of GB | fits on a laptop/external drive |
-| Human labeling | **~10 h total** (~5 h each) | the real cost |
-| **Total cash** | **≲ $50** | |
+| LLM labels: 50k main + 50k cheap + 5k strong reference | **≈ $30–110** | Ethan's OpenAI credits ($2,500 granted, expire Aug 1, 2027). Range = with vs without prompt caching. Prices from OpenAI's pricing page, Dec 5 2026; the tool prints an estimate and waits for Ethan's OK |
+| Bias tests | < $5 | OpenAI credits |
+| GPU | $0 | home PC |
+| Storage | tens of GB | home PC / laptop |
+| Hosting (one profile page) | $0 | free tier |
+| Human labeling | **~14 h total** (~7 h each) | Ethan + a friend: the real cost |
+| **Cash** | **$0** | |
+
+One catch: Ethan's OpenAI account is capped at **$120/month** of usage. That's fine for the PoC but slows the MVP. The fix (reply to OpenAI's startup contact with the org ID) and the full credit breakdown are in [CREDITS.md](CREDITS.md).
 
 ### PoC timeline (about 4 weeks part-time, fits winter break)
 
@@ -477,7 +520,7 @@ This also answers the original "political compass" question with data. If all is
 Week 1  │ Download 300 subs × 3 months · ingest + scramble usernames · relevance filter
         │ Pilot labeling (150) → fix the guide · write the annotation tool
 Week 2  │ Dev labels (150) → write + freeze the LLM prompt · bias test
-        │ 🛑 approve LLM run → label 20k · humans label test set (600)
+        │ 🛑 approve LLM run → label 50k · humans label test set (900)
 Week 3  │ Train small model · label everything · implement naive + PPI + cascade
         │ Humans label audit cells (300) · simulation study
 Week 4  │ Evaluation report vs the §8 success bar · first who-vs-what plot
@@ -494,10 +537,10 @@ If the PoC passes, here's what changes to make it publishable ([RESEARCH_PLAN.md
 
 | PoC | Paper version | Why reviewers need it |
 |---|---|---|
-| 3 issues | 5 issues | "Multi-issue" is part of the contribution; existing Reddit stance datasets each cover one issue ([research 01, §1.4](research/01-stance-and-ideology-sota.md)) |
+| 6 issues | 18 issues (6 fully checked + 12 lighter-checked) | "Multi-issue" is part of the contribution; existing Reddit stance datasets each cover one issue ([research 01, §1.4](research/01-stance-and-ideology-sota.md)) |
 | 300 subs × 3 months | 2,000 subs × monthly since Jan 2023 | Scale, and the ability to look at events like Oct 7 |
-| ~1,200 human labels | ~6,000–7,500 (incl. ~10 full audit subreddits) | Enough to measure error-bar coverage on real data, not just simulation |
-| 1 LLM | 2+ model families (incl. an open-weights one) | Reproducibility; disagreement as an uncertainty signal |
+| ~1,650 human labels | ~6,000–8,000 (incl. ~10 full audit subreddits) | Enough to measure error-bar coverage on real data, not just simulation |
+| 1 LLM family (+ cheap and strong variants) | 2+ model families (incl. an open-weights one run on the home PC) | Reproducibility; disagreement as an uncertainty signal |
 | 1 student model | Compare architectures + ablations (soft vs hard labels, with/without context, with/without the subreddit name…) | Shows which design choices matter |
 | PPI + cascade | Full comparison against every standard correction + a Bayesian model | To claim "ours is better" you have to beat the strongest alternatives |
 | Quick who-vs-what plot | Proper analysis + "how many dimensions" test | Paper B |
@@ -508,6 +551,8 @@ If the PoC passes, here's what changes to make it publishable ([RESEARCH_PLAN.md
 
 - **Paper A (ML methods + dataset):** "Valid community-level stance estimates from LLM-distilled labels", covering the cascade, the error-bar coverage results, the benchmark, and how LLM labeling bias varies by community. Venues: ACL/EMNLP (via ACL Rolling Review) or NeurIPS Datasets & Benchmarks.
 - **Paper B (social science):** "Who's there vs what they say", covering issue-by-issue behavior vs text, whether a compass holds, and said vs upvoted. Venue: ICWSM.
+
+**MVP budget:** about $310–1,060 of OpenAI credits for labels (out of $2,500), the home PC for training and most inference, and still $0 out of pocket, unless storage for ~2 TB of raw downloads needs a drive (the plan downloads only the 2,000 chosen subreddits, month by month, keeping filtered files, to avoid that). Details in [CREDITS.md](CREDITS.md).
 
 The website launches alongside: profiles, issue pages, the map, and the opt-in "where do I sit" tool that runs entirely in the browser.
 

@@ -141,7 +141,7 @@ Within-subreddit cross-issue DiD (other issues as controls); shift-share decompo
 ## 8. Ethics, legal, IRB
 - **No individual-level outputs**, ever (CLAUDE.md). User-level computations (author-balanced weights, composition decompositions, flair validation) happen in memory; only aggregates persist.
 - **GDPR / C-252/21:** inferring political opinion is Art. 9 processing whether or not it's correct (R3 §6). Aggregates with a 50-author floor are the defensible design; any EU-facing user feature is opt-in and local only.
-- **IRB:** request a UMich HRPP determination (likely "not regulated" or exempt for public aggregate data), covering: archive data use, human annotators (students labeling distressing content: wellbeing protocol in ANNOTATION_GUIDE), the self-analysis tool (no data collected). Do it **before** gold labeling and before any public release.
+- **IRB (optional while this is a personal project; do it if it becomes a paper):** request a UMich HRPP determination (likely "not regulated" or exempt for public aggregate data), covering: archive data use, human annotators (students labeling distressing content: wellbeing protocol in ANNOTATION_GUIDE), the self-analysis tool (no data collected). Do it **before** gold labeling and before any public release.
 - **Data release:** comment IDs + labels + aggregates; no text, no author hashes. Dataset card with intended-use and misuse statement (no ban lists).
 - **Dual use:** don't publish per-subreddit "lean lists" in a format that plugs into ban bots; no API for bulk lookups.
 - **Moderator opt-out** for small communities.
@@ -155,12 +155,12 @@ Within-subreddit cross-issue DiD (other issues as controls); shift-share decompo
 | LLM labels, 300k comments, Claude Haiku 5.5 (list $0.10/$0.50 per MTok), ~700 in / 50 out tokens | ≈ $28 before 50% batch discount | R2 §5 (re-confirm price with `--estimate`) |
 | Second model family on same 300k | $0 (open weights on our GPU) to ~$40 | R2 |
 | Stronger model on 10k subset + bias probes | ~$20–80 | estimate |
-| GPU (training ~20 runs × 2–4 h; inference ~10–20 h; embeddings; open-weights teacher) | 100–150 GPU-h | estimate; free on Great Lakes with a faculty sponsor, else ~$150–300 cloud |
+| GPU (training ~20 runs × 2–4 h; inference ~10–20 h; embeddings; open-weights teacher) | 100–150 GPU-h | estimate; Ethan's home PC (RTX 2080), cloud on AWS credits only if needed |
 | Human gold: ~3–4k comments + audit subreddits (~3k) at ~30 s each | **~50–60 coder-hours** — the binding cost | R2 §5 |
 | Storage | 1–3 TB depending on scope (see R4) | R4 |
 | Hosting | $0–25/month | |
 
-**Cash total without university resources: ≈ $300–600.** Human time is the real budget.
+**Cash: $0 out of pocket**: LLM labels on Ethan's OpenAI startup credits, GPU at home (see CREDITS.md). Human time is the real budget.
 
 ---
 
