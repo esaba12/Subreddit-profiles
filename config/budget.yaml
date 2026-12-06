@@ -1,0 +1,30 @@
+# Budget guard settings (docs/BUDGET.md). Read by src/sip/budget.py.
+# Plain numbers only: no account details, credit amounts or IDs (docs/PUBLIC_REPO_POLICY.md).
+#
+# How the guard uses this:
+#   upper estimate = worst case (no prompt caching) × (1 + estimate.margin)
+#   A run is refused unless the upper estimate fits under ALL three caps
+#   (per run, what's left this calendar month, what's left in total).
+#
+# PLACEHOLDER CAPS: conservative starting values. Ethan sets the real ones.
+version: 1
+currency: USD
+
+caps:
+  per_run: 25
+  per_month: 100
+  total: 250
+
+estimate:
+  margin: 0.20       # estimates are ±20% (SPEC §3 step 5)
+  valid_hours: 72    # an approval id expires this long after its estimate was made
+
+# Per-comment token counts when labeling all issues in one call (docs/BUDGET.md cost model).
+# Phase 3 replaces these with counts measured by the provider's tokenizer on a 1k sample.
+token_assumptions:
+  cacheable_prompt_tokens: 2500   # fixed instructions, cached after the first request
+  variable_input_tokens: 400      # title + parent + comment
+  output_tokens: 80
+
+# Where estimates and the spend ledger are kept (gitignored under data/).
+ledger_dir: data/derived/_budget
