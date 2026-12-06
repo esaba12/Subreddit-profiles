@@ -11,9 +11,15 @@ jobs:
   scan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # gitleaks scans the full history
+      # This repository uses SHA-256 object ids. actions/checkout fails on it
+      # ("mismatched algorithms: client sha1; server sha256"), so check out with plain git.
+      # Full history (no --depth): gitleaks scans every commit.
+      - name: Checkout (SHA-256 repository)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          git fetch -q --no-tags origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
 
       - name: Private-detail scan (generic patterns)
         run: python3 scripts/check_public_safety.py --all
