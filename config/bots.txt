@@ -1,0 +1,7 @@
+# Accounts flagged as bots at ingest (case-insensitive, one per line).
+# Names ending in "bot" are also flagged by a heuristic in src/sip/ingest/bots.py,
+# and authors who post mostly identical bodies are flagged after ingest.
+#
+# Only system accounts are listed here, not individual Reddit users' bot accounts:
+# this repo is public and keeps no Reddit usernames (docs/PUBLIC_REPO_POLICY.md).
+automoderator

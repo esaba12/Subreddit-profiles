@@ -58,7 +58,7 @@ venv = ".venv"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers"
+addopts = "-ra --strict-markers -m 'not benchmark'"
 markers = [
     "benchmark: slow throughput benchmarks (run with -m benchmark)",
 ]
