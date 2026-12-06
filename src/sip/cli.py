@@ -8,6 +8,7 @@ Keep this file thin: parse options here, do the work in the stage's own module.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated, NoReturn
 
 import typer
@@ -71,9 +72,66 @@ def label(
     estimate: Annotated[bool, typer.Option("--estimate", help="Print a cost estimate and stop.")] = False,
     run: Annotated[bool, typer.Option("--run", help="Run a paid labeling job (needs --approve).")] = False,
     approve: Annotated[str | None, typer.Option(help="Estimate id Ethan approved.")] = None,
+    labeler: Annotated[str, typer.Option(help="Role in issues.yaml: primary, cheap, reference.")] = "primary",
+    n: Annotated[int, typer.Option(help="Number of comments to label (for --estimate).")] = 1000,
+    purpose: Annotated[str, typer.Option(help="Sample purpose, recorded in the estimate.")] = "llm_train",
+    budget_config: Annotated[Path, typer.Option(help="Budget caps file.")] = Path("config/budget.yaml"),
+    issues_config: Annotated[Path, typer.Option(help="Issues + labeler prices.")] = Path(
+        "config/issues.yaml"
+    ),
 ) -> None:
-    """Step 5: LLM annotation. Every paid run goes through the budget guard."""
-    _not_built("label", "Phase 3")
+    """Step 5: LLM annotation. Every paid run goes through the budget guard.
+
+    --estimate prints the cost and an estimate id, then stops. --run needs --approve <id>.
+    """
+    from sip.budget import BudgetError, BudgetGuard, estimate_label_cost, load_budget_config
+    from sip.label.pricing import load_labeler
+
+    if estimate == run:
+        typer.echo("choose exactly one of --estimate or --run", err=True)
+        raise typer.Exit(code=1)
+
+    cfg = load_budget_config(budget_config)
+    guard = BudgetGuard(cfg)
+
+    if estimate:
+        model, prices = load_labeler(issues_config, labeler)
+        est = estimate_label_cost(
+            job=f"label:{purpose}:{labeler}",
+            model=model,
+            prices=prices,
+            n_items=n,
+            tokens=cfg.token_assumptions,
+            margin=cfg.estimate.margin,
+        )
+        guard.save_estimate(est)
+        room = guard.headroom()
+        fits = est.upper_usd <= room.binding
+        typer.echo(
+            f"Estimate {est.estimate_id}\n"
+            f"  job {est.job}, model {est.model}, {est.n_items:,} comments\n"
+            f"  expected (cache works):  ${est.expected_usd:,.2f}\n"
+            f"  worst case (no cache):   ${est.worst_case_usd:,.2f}\n"
+            f"  upper (+{cfg.estimate.margin:.0%}), checked:   ${est.upper_usd:,.2f}\n"
+            f"  room: per run ${room.per_run:,.2f} | month ${room.month_left:,.2f} "
+            f"| total ${room.total_left:,.2f}\n"
+            f"  {'within caps' if fits else 'OVER A CAP: --run will refuse this estimate'}\n"
+            f"🛑 Stop here. Only after Ethan says yes: sip label --run --approve {est.estimate_id}"
+        )
+        return
+
+    try:
+        est = guard.check(approve)
+    except BudgetError as e:
+        typer.echo(f"refused: {e}", err=True)
+        raise typer.Exit(code=1) from e
+    # The approval is valid, but the paid runner doesn't exist yet. Don't mark it used.
+    typer.echo(
+        f"{est.estimate_id} is approved and within caps, but the labeling runner isn't built yet "
+        "(docs/ROADMAP.md Phase 3). Nothing was spent.",
+        err=True,
+    )
+    raise typer.Exit(code=NOT_BUILT_EXIT)
 
 
 @app.command()
