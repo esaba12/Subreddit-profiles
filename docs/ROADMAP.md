@@ -12,12 +12,12 @@ Legend: **[A]** feeds Paper A (methods + dataset), **[B]** feeds Paper B (CSS), 
 - [ ] Check whether 2023-07…10 files carry real scores (sample); record result in research/04.
 - [ ] Ethan: check API credits and rate limits (tracked in `private/`, never committed).
 - [ ] Set up the home PC (CUDA, uv env, data drive) and the Mac (MPS) with the same code path.
-- [ ] Repo scaffolding: `uv` project, `src/sip` package, `sip` CLI (Typer), ruff, pyright, pytest, pre-commit, GitHub Actions (lint, types, tests, privacy scan).
-- [ ] `config/budget.yaml` + budget guard module (estimate → approve id → run) with tests.
-- [ ] Fixture: 2 subreddits × 1 month sample in `tests/fixtures/` (synthetic or tiny real sample with hashed authors) and `make reproduce-small`.
+- [x] Repo scaffolding: `uv` project, `src/sip` package, `sip` CLI (Typer), ruff, pyright, pytest, pre-commit, GitHub Actions (lint, types, tests, privacy scan).
+- [x] `config/budget.yaml` + budget guard module (estimate → approve id → run) with tests.
+- [x] Fixture: 2 subreddits × 1 month sample in `tests/fixtures/` (synthetic or tiny real sample with hashed authors) and `make reproduce-small`. (Synthetic: `scripts/make_fixture.py`.)
 
 ## Phase 1: Ingest + baseline map (Jan, weeks 1–2) [W][B]
-- [ ] `sip ingest`: zst NDJSON → Parquet, HMAC author hashing, bot/deleted flags, `score_age`. Tests: schema, no raw `author` column, hash determinism, throughput benchmark.
+- [x] `sip ingest`: zst NDJSON → Parquet, HMAC author hashing, bot/deleted flags, `score_age`. Tests: schema, no raw `author` column, hash determinism, throughput benchmark. (Tested on the synthetic fixture only. Benchmark: ~138k rows/s single process on the M4, below the 200k/core target; parallelize over files and re-measure on real data.)
 - [ ] `sip universe`: top-N selection + English filter + activity stats.
 - [ ] Load Waller & Anderson's released 2005–2018 embeddings + scores; export a baseline "2018 partisan map" JSON.
 - [ ] Minimal web skeleton (Next.js static) showing the baseline map with a clear "2018 data, interaction-based" label. 🛑 before deploying publicly.
