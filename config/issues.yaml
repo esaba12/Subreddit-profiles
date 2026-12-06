@@ -1,0 +1,140 @@
+# Issue definitions. Each issue is its own stance task: -2..+2 on the issue's axis, or "not_about".
+# Sign convention: +2 = strongly holds position_pos, -2 = strongly holds position_neg.
+# The sign is arbitrary and carries no judgement; it only fixes a direction per issue.
+# `seed_subreddits` are EXPECTED leans used for sanity checks and axis seeding, never as labels.
+
+version: 1
+scale: [-2, -1, 0, 1, 2]       # 0 = on-topic but neutral / mixed / unclear stance
+not_about_label: not_about     # comment does not discuss this issue at all
+min_authors_to_publish: 50     # privacy + reliability floor per (subreddit, issue, period)
+
+labeling:
+  provider: anthropic
+  model: claude-haiku-5-5       # UNCONFIRMED price, see below
+  # Price came from a pricing page that could not be fully confirmed (Dec 2026).
+  # The CLI must print an estimate and wait for explicit approval before any paid run.
+  est_usd_per_mtok_in: null
+  est_usd_per_mtok_out: null
+  batch_api: true
+  prompt: prompts/stance_label_v1.md
+
+issues:
+  # ---------- starting set (Phase 1–4) ----------
+  - id: israel_palestine
+    name: Israel / Palestine
+    tier: core
+    position_pos: "Pro-Israel: supports Israel's position, actions, or right to self-defence; sympathetic to Israeli narratives"
+    position_neg: "Pro-Palestine: supports Palestinian position, statehood, or rights; critical of Israeli government/military actions"
+    notes: >
+      Hardest issue in published work (~73% macro-F1 best on a 10k Reddit dataset; neutral is hardest).
+      Criticising Hamas is not automatically pro-Israel; criticising the Israeli government is not automatically pro-Palestine.
+      Antisemitic or anti-Palestinian slurs still get a stance label (and a separate `hostile` flag), never dropped silently.
+    keywords: [israel, israeli, idf, netanyahu, gaza, palestine, palestinian, hamas, west bank, zionis, oct 7, october 7, hostages, ceasefire, rafah, two-state, intifada, settlers]
+    seed_subreddits:
+      pos: [Israel, IsraelPalestine]     # IsraelPalestine is a debate sub; expect mixed
+      neg: [Palestine, ForPalestine]
+
+  - id: guns
+    name: Gun policy
+    tier: core
+    position_pos: "Pro gun rights: opposes new restrictions, supports carry/ownership rights, 2A-centric"
+    position_neg: "Pro gun control: supports restrictions, bans, licensing, red-flag laws"
+    keywords: [gun, guns, firearm, 2a, second amendment, ar-15, ar15, assault weapon, concealed carry, nra, red flag, background check, mass shooting, ccw]
+    seed_subreddits:
+      pos: [guns, progun, Firearms, CCW]
+      neg: [GunsAreCool, gunpolitics]   # gunpolitics is mixed; check
+
+  - id: abortion
+    name: Abortion
+    tier: core
+    position_pos: "Pro-choice: supports legal access to abortion"
+    position_neg: "Pro-life: opposes abortion or supports restrictions"
+    keywords: [abortion, pro-life, prolife, pro-choice, prochoice, roe, dobbs, planned parenthood, fetus, unborn, heartbeat bill, mifepristone]
+    seed_subreddits:
+      pos: [prochoice, TwoXChromosomes]
+      neg: [prolife, Catholicism]
+
+  - id: immigration
+    name: Immigration
+    tier: core
+    position_pos: "Pro-immigration: supports more legal immigration, amnesty/paths to citizenship, refugee intake; opposes mass deportation"
+    position_neg: "Restrictionist: supports less immigration, stronger border enforcement, deportations"
+    keywords: [immigra, migrant, refugee, asylum, border, deport, ice, illegal alien, undocumented, daca, h-1b, h1b, visa, sanctuary city, remigration]
+    seed_subreddits:
+      pos: [immigration, neoliberal, yimby]
+      neg: [ImmigrationReform, Conservative]
+
+  - id: ukraine_russia
+    name: Ukraine / Russia
+    tier: core
+    position_pos: "Pro-Ukraine: supports Ukraine's defence, aid and sanctions; blames Russia for the war"
+    position_neg: "Pro-Russia or anti-involvement: sympathetic to Russia's position, or opposes aid / wants Ukraine to concede"
+    notes: >
+      'Stop sending aid' (isolationist) and 'Russia is right' (pro-Russia) are different positions that both land on the negative side.
+      Track the sub-reason in the optional `rationale_tag` (isolationist | pro_russia | peace_now | other).
+    keywords: [ukraine, ukrainian, zelensky, kyiv, kiev, russia, russian, putin, kremlin, donbas, crimea, nato, javelin, himars, wagner, bakhmut, kursk]
+    seed_subreddits:
+      pos: [ukraine, UkraineWarVideoReport]
+      neg: [UkraineRussiaReport]       # mixed but more pro-Russia-tolerant; check
+
+  # ---------- extended set (Phase 6+) ----------
+  - id: economy_taxes
+    name: Economy & taxes
+    tier: extended
+    position_pos: "Market-oriented: lower taxes, less regulation, smaller government"
+    position_neg: "Redistributive: higher taxes on rich, stronger safety net, more regulation"
+    keywords: [tax, taxes, billionaire, minimum wage, welfare, socialism, capitalism, regulation, deficit, union, wealth tax, ubi]
+    seed_subreddits:
+      pos: [Libertarian, Capitalism, Economics]
+      neg: [socialism, LateStageCapitalism, antiwork]
+
+  - id: us_role_abroad
+    name: America's role abroad
+    tier: extended
+    position_pos: "Internationalist: supports US alliances, foreign aid and military commitments"
+    position_neg: "Non-interventionist / anti-imperialist: wants the US to pull back"
+    keywords: [nato, foreign aid, intervention, empire, imperialism, world police, military base, america first, isolationism]
+    seed_subreddits:
+      pos: [neoliberal, geopolitics]
+      neg: [antiwar, ShitLiberalsSay]
+
+  - id: climate_energy
+    name: Climate & energy
+    tier: extended
+    position_pos: "Pro climate action: supports emissions cuts, renewables, carbon pricing"
+    position_neg: "Skeptical: opposes climate regulation, pro fossil fuels, or doubts climate science"
+    keywords: [climate change, global warming, carbon, emissions, renewable, solar, wind power, fossil fuel, oil, net zero, green new deal, nuclear power]
+    seed_subreddits:
+      pos: [climate, environment, ClimateActionPlan]
+      neg: [climateskeptics]
+
+  - id: trans_rights
+    name: Transgender policy
+    tier: extended
+    position_pos: "Supportive: supports gender-affirming care access, trans inclusion"
+    position_neg: "Restrictive: supports limits on care, sports participation, or legal recognition"
+    keywords: [trans, transgender, gender affirming, puberty blocker, nonbinary, pronouns, detransition, women's sports, bathroom bill]
+    seed_subreddits:
+      pos: [asktransgender, lgbt]
+      neg: [detrans]          # careful: detrans is a support community, not an opposition sub; verify
+    sensitivity: high
+
+  - id: policing
+    name: Policing & criminal justice
+    tier: extended
+    position_pos: "Reform: supports police accountability, reduced funding, decarceration"
+    position_neg: "Law-and-order: supports police, tougher sentencing"
+    keywords: [police, cops, defund, blm, qualified immunity, bail reform, prison, sentencing, crime rate, law and order]
+    seed_subreddits:
+      pos: [Bad_Cop_No_Donut, ACAB]
+      neg: [ProtectAndServe, Conservative]
+
+  - id: healthcare
+    name: Healthcare
+    tier: extended
+    position_pos: "Public: supports single-payer / public option / expanded public coverage"
+    position_neg: "Market: supports private insurance, opposes government-run healthcare"
+    keywords: [medicare for all, single payer, public option, obamacare, aca, health insurance, universal healthcare, medicaid]
+    seed_subreddits:
+      pos: [MedicareForAll, socialism]
+      neg: [Libertarian, Conservative]
