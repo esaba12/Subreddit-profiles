@@ -1,0 +1,264 @@
+# Issue definitions. Each issue is its own stance task: -2..+2 on the issue's axis, or "not_about".
+# Sign convention: +2 = strongly holds position_pos, -2 = strongly holds position_neg.
+# The sign is arbitrary and carries no judgement; it only fixes a direction per issue.
+# Positions are written in POLICY terms only: no party names, no "left"/"right" (party cues bias LLM labels, see docs/research/02).
+# `seed_subreddits` are EXPECTED leans used for sanity checks and axis seeding, never as labels. Entries marked "verify" need a look before use.
+#
+# Tiers:
+#   poc = the 6 issues in the proof of concept (docs/PAPER.md §4)
+#   mvp = added for the MVP (all 18 issues)
+
+version: 2
+scale: [-2, -1, 0, 1, 2]       # 0 = on-topic but neutral / mixed / unclear stance
+not_about_label: not_about     # comment does not discuss this issue at all
+min_authors_to_publish: 50     # privacy + reliability floor per (subreddit, issue, period)
+
+labeling:
+  # Paid from API credits (see docs/BUDGET.md). Batch API prices per 1M tokens,
+  # from platform.openai.com/docs/pricing on 2026-12-05: re-check before any run.
+  # The CLI must print an estimate and wait for explicit approval (--approve) before any paid run.
+  primary:
+    provider: openai
+    model: gpt-6.1-terra
+    batch_usd_per_mtok: {input: 0.50, cached_input: 0.025, output: 2.50}
+  cheap:            # cheap comparison labeler / large-scale soft labels
+    provider: openai
+    model: gpt-6-luna
+    batch_usd_per_mtok: {input: 0.05, cached_input: 0.005, output: 0.25}
+  reference:        # stronger model on a small subset, to measure how much the primary loses
+    provider: openai
+    model: gpt-6.2-sol
+    batch_usd_per_mtok: {input: 1.00, cached_input: 0.05, output: 5.00}
+  second_family:    # a non-OpenAI labeler for the disagreement / bias analysis
+    options:
+      - {provider: anthropic, model: claude-haiku-5-5, note: "if Anthropic credits are available"}
+      - {provider: local, model: open-weights 7-8B instruct, note: "free on a local or free-tier GPU"}
+  batch_api: true
+  prompt: prompts/stance_label_v1.md
+
+issues:
+  # ======================= PoC set (6) =======================
+  - id: israel_palestine
+    name: Israel / Palestine
+    group: foreign_policy
+    tier: poc
+    position_pos: "Pro-Israel: supports Israel's position, actions, or right to self-defence; sympathetic to Israeli narratives"
+    position_neg: "Pro-Palestine: supports Palestinian position, statehood, or rights; critical of Israeli government/military actions"
+    notes: >
+      Hardest issue in published work (~73% macro-F1 best on a 10k Reddit dataset; neutral is hardest).
+      Criticising Hamas is not automatically pro-Israel; criticising the Israeli government is not automatically pro-Palestine.
+      Antisemitic or anti-Palestinian slurs still get a stance label (and a separate `hostile` flag), never dropped silently.
+    keywords: [israel, israeli, idf, netanyahu, gaza, palestine, palestinian, hamas, west bank, zionis, oct 7, october 7, hostages, ceasefire, rafah, two-state, intifada, settlers]
+    seed_subreddits:
+      pos: [Israel]
+      neg: [Palestine]
+      mixed: [IsraelPalestine]   # debate sub
+
+  - id: guns
+    name: Gun policy
+    group: social
+    tier: poc
+    position_pos: "Pro gun rights: opposes new restrictions, supports carry/ownership rights"
+    position_neg: "Pro gun control: supports restrictions, bans, licensing, red-flag laws, universal background checks"
+    keywords: [gun, guns, firearm, 2a, second amendment, ar-15, ar15, assault weapon, concealed carry, nra, red flag, background check, mass shooting, ccw]
+    seed_subreddits:
+      pos: [guns, progun, CCW]
+      neg: [GunsAreCool]
+      mixed: [gunpolitics]
+
+  - id: abortion
+    name: Abortion
+    group: social
+    tier: poc
+    position_pos: "Pro-choice: supports legal access to abortion"
+    position_neg: "Pro-life: opposes abortion or supports restrictions"
+    keywords: [abortion, pro-life, prolife, pro-choice, prochoice, roe, dobbs, planned parenthood, fetus, unborn, heartbeat bill, mifepristone]
+    seed_subreddits:
+      pos: [prochoice]
+      neg: [prolife]
+
+  - id: immigration
+    name: Immigration
+    group: social
+    tier: poc
+    position_pos: "Pro-immigration: supports more legal immigration, paths to citizenship, refugee intake; opposes mass deportation"
+    position_neg: "Restrictionist: supports less immigration, stronger border enforcement, deportations"
+    keywords: [immigra, migrant, refugee, asylum, border, deport, ice, illegal alien, undocumented, daca, h-1b, h1b, visa, sanctuary city, remigration]
+    seed_subreddits:
+      pos: [immigration, yimby]    # verify
+      neg: [ImmigrationReform]     # verify
+
+  - id: healthcare
+    name: Healthcare system
+    group: economic
+    tier: poc
+    position_pos: "Public: supports single-payer, a public option, or expanding government-run coverage"
+    position_neg: "Market: supports private insurance and market competition; opposes government-run healthcare"
+    notes: >
+      Complaints about insurers or prices are not automatically pro-public; label only when the comment points to a remedy or system.
+      Drug pricing, Medicaid expansion and the ACA are in scope.
+    keywords: [medicare for all, m4a, single payer, public option, obamacare, aca, health insurance, universal healthcare, medicaid, insurance company, premiums, deductible, nhs, socialized medicine, drug prices]
+    seed_subreddits:
+      pos: [MedicareForAll]
+      neg: [Libertarian]           # verify
+
+  - id: capitalism_socialism
+    name: Capitalism vs socialism
+    group: economic
+    tier: poc
+    position_pos: "Pro-capitalism: markets, private ownership and profit are good on balance; opposes socialism/communism"
+    position_neg: "Pro-socialism: favours collective/worker/public ownership, sees capitalism as harmful; anti-capitalist"
+    notes: >
+      This is about the economic system itself, not a specific tax or program (those go to taxes_spending, healthcare, labor_unions).
+      Jokes about "late-stage capitalism" count as negative only if they criticise the system, not a single company.
+    keywords: [capitalism, capitalist, socialism, socialist, communism, communist, marxis, free market, means of production, late stage capitalism, billionaire, eat the rich, profit motive, bourgeois, proletariat]
+    seed_subreddits:
+      pos: [Capitalism, Libertarian]
+      neg: [socialism, LateStageCapitalism]
+
+  # ======================= MVP additions (12) =======================
+  - id: ukraine_russia
+    name: Ukraine / Russia
+    group: foreign_policy
+    tier: mvp
+    position_pos: "Pro-Ukraine: supports Ukraine's defence, aid and sanctions; blames Russia for the war"
+    position_neg: "Pro-Russia or anti-involvement: sympathetic to Russia's position, or opposes aid / wants Ukraine to concede"
+    notes: >
+      'Stop sending aid' (isolationist) and 'Russia is right' (pro-Russia) both land negative; record the sub-reason in
+      `rationale_tag` (isolationist | pro_russia | peace_now | other).
+    keywords: [ukraine, ukrainian, zelensky, kyiv, kiev, russia, russian, putin, kremlin, donbas, crimea, nato, himars, wagner, bakhmut, kursk]
+    seed_subreddits:
+      pos: [ukraine, UkraineWarVideoReport]
+      mixed: [UkraineRussiaReport]
+
+  - id: china
+    name: China policy
+    group: foreign_policy
+    tier: mvp
+    position_pos: "Hawkish: sees China as a threat; supports tariffs, export controls, defending Taiwan, decoupling"
+    position_neg: "Engagement: supports trade, cooperation and de-escalation with China; opposes confrontation"
+    notes: Views on Chinese people or culture are not stance on policy; anti-Chinese slurs get `hostile`.
+    keywords: [china, chinese government, ccp, xi jinping, taiwan, tariff, decouple, export control, tiktok ban, south china sea, beijing, hong kong, uyghur]
+    seed_subreddits:
+      pos: [China_Flu]   # verify; likely replace
+      neg: [Sino]        # verify
+
+  - id: us_role_abroad
+    name: America's role abroad
+    group: foreign_policy
+    tier: mvp
+    position_pos: "Internationalist: supports US alliances, foreign aid and military commitments"
+    position_neg: "Non-interventionist / anti-imperialist: wants the US to pull back from alliances, wars and aid"
+    keywords: [nato, foreign aid, intervention, empire, imperialism, world police, military base, america first, isolationism, forever war]
+    seed_subreddits:
+      pos: [geopolitics]   # verify
+      neg: [antiwar]
+
+  - id: taxes_spending
+    name: Taxes & government spending
+    group: economic
+    tier: mvp
+    position_pos: "Smaller government: lower taxes, less spending, less regulation, balanced budgets"
+    position_neg: "Bigger government: higher taxes on the rich/corporations, more public spending and safety net"
+    keywords: [tax, taxes, tax cut, wealth tax, irs, deficit, national debt, government spending, welfare, safety net, regulation, austerity, stimulus, ubi]
+    seed_subreddits:
+      pos: [Libertarian]
+      neg: [socialism]   # verify
+
+  - id: labor_unions
+    name: Labor, unions & wages
+    group: economic
+    tier: mvp
+    position_pos: "Pro-labor: supports unions, strikes, higher minimum wages, stronger worker protections"
+    position_neg: "Pro-employer / market wages: skeptical of unions and wage mandates; supports right-to-work and flexibility"
+    keywords: [union, unions, unionize, strike, picket, minimum wage, living wage, right to work, collective bargaining, scab, overtime, workers rights, gig worker]
+    seed_subreddits:
+      pos: [antiwork, union]
+      neg: [Libertarian]   # verify
+
+  - id: housing
+    name: Housing & zoning
+    group: economic
+    tier: mvp
+    position_pos: "Pro-building (YIMBY): upzoning, more density and construction to lower costs"
+    position_neg: "Restrict building (NIMBY) / preserve character: opposes upzoning or density; or prefers rent control over new supply"
+    notes: >
+      Housing politics cuts across the usual lines; rent control is a policy that often comes with anti-development views
+      but not always. Use `rationale_tag` (preservation | rent_control | other) on negatives.
+    keywords: [housing, zoning, upzone, yimby, nimby, rent control, affordable housing, density, single family, landlord, rent prices, housing crisis, apartments, eviction]
+    seed_subreddits:
+      pos: [yimby, urbanplanning]
+      neg: []   # no clear NIMBY sub; rely on gold
+
+  - id: climate_energy
+    name: Climate & energy
+    group: science_tech
+    tier: mvp
+    position_pos: "Pro climate action: supports emissions cuts, renewables, carbon pricing"
+    position_neg: "Skeptical: opposes climate regulation, favours fossil fuels, or doubts climate science"
+    notes: Pro-nuclear comments are not automatically either side; label by the stance on climate action itself.
+    keywords: [climate change, global warming, carbon, emissions, renewable, solar, wind power, fossil fuel, net zero, green new deal, ev mandate, paris agreement]
+    seed_subreddits:
+      pos: [climate, ClimateActionPlan]
+      neg: [climateskeptics]
+
+  - id: ai_regulation
+    name: AI regulation
+    group: science_tech
+    tier: mvp
+    position_pos: "Pro-regulation: supports safety rules, licensing, liability, limits on AI development or deployment"
+    position_neg: "Anti-regulation / accelerationist: opposes AI rules as harmful to innovation; wants faster development"
+    notes: General hate or love for AI art/products is not stance on regulation unless it calls for or against rules.
+    keywords: [ai regulation, ai safety, regulate ai, ai act, pause ai, accelerationis, e/acc, ai doom, alignment, ai ban, ai copyright, deepfake law, ai licensing]
+    seed_subreddits:
+      pos: [ControlProblem]   # verify
+      neg: [accelerate]       # verify
+
+  - id: policing
+    name: Policing & criminal justice
+    group: social
+    tier: mvp
+    position_pos: "Reform: supports police accountability, reduced police funding, decarceration, bail reform"
+    position_neg: "Law-and-order: supports police funding and powers, tougher sentencing"
+    keywords: [police, cops, defund, qualified immunity, bail reform, prison, sentencing, crime rate, law and order, police brutality, mass incarceration]
+    seed_subreddits:
+      pos: [Bad_Cop_No_Donut]
+      neg: [ProtectAndServe]
+
+  - id: drug_policy
+    name: Drug policy
+    group: social
+    tier: mvp
+    position_pos: "Liberalize: legalization/decriminalization, harm reduction (safe supply, supervised sites)"
+    position_neg: "Prohibition: keep or strengthen drug laws, oppose legalization and harm-reduction sites"
+    keywords: [legalize, legalization, decriminaliz, marijuana, cannabis, weed laws, war on drugs, fentanyl, safe injection, harm reduction, psychedelic, drug laws]
+    seed_subreddits:
+      pos: [trees, drugs]   # verify: hobby subs, low stance density
+      neg: []
+
+  - id: trans_rights
+    name: Transgender policy
+    group: social
+    tier: mvp
+    sensitivity: high
+    position_pos: "Supportive: supports gender-affirming care access, trans inclusion and legal recognition"
+    position_neg: "Restrictive: supports limits on care for minors, sports participation, or legal recognition"
+    notes: >
+      Highest harm risk. Support/identity communities get NO published score unless stance-bearing comments clear
+      a higher floor (200 authors). Extra pilot required before labeling at scale.
+    keywords: [trans, transgender, gender affirming, puberty blocker, nonbinary, pronouns, detransition, women's sports, bathroom bill]
+    seed_subreddits:
+      pos: [asktransgender, lgbt]
+      neg: []   # do not treat support subs (e.g. detrans) as opposition subs
+
+  - id: free_speech
+    name: Speech & content moderation
+    group: science_tech
+    tier: mvp
+    position_pos: "Speech-maximalist: opposes platform moderation, bans and 'censorship'; favours fewer limits on speech"
+    position_neg: "Pro-moderation: supports removing hate/misinformation, deplatforming, stronger platform rules"
+    notes: Complaints about one subreddit's mods are in scope only if they argue a general principle.
+    keywords: [free speech, censorship, censored, deplatform, banned for, hate speech, misinformation, content moderation, section 230, cancel culture, shadowban, first amendment]
+    seed_subreddits:
+      pos: [FreeSpeech]       # verify
+      neg: []

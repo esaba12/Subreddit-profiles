@@ -1,0 +1,24 @@
+# data never goes in git
+data/
+*.zst
+*.parquet
+*.duckdb
+*.duckdb.wal
+models/
+checkpoints/
+wandb/
+runs/
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.next/
+.DS_Store
+
+# private notes: never committed (docs/PUBLIC_REPO_POLICY.md)
+private/*
+!private/README.md
+*.pem
+*.key
