@@ -37,3 +37,6 @@ jobs:
 
       - name: Tests
         run: uv run pytest --cov=sip --cov-report=term-missing
+
+      - name: Fixture pipeline (make reproduce-small)
+        run: make reproduce-small
