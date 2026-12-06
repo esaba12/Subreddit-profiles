@@ -20,6 +20,9 @@ There is **no lookup of other users**. See the privacy rules in [CLAUDE.md](CLAU
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phases as checkboxes, 🛑 = stop and ask Ethan |
 | [docs/BUDGET.md](docs/BUDGET.md) | Compute and labeling budget rules |
 | [docs/PUBLIC_REPO_POLICY.md](docs/PUBLIC_REPO_POLICY.md) | What may and may not be committed to this public repo |
+| [docs/DATA_DEADLINE.md](docs/DATA_DEADLINE.md) | **Download schedule** before the Reddit API closes (PoC by Fri Dec 11) |
+| [docs/SETUP_PC.md](docs/SETUP_PC.md) | Home PC setup (WSL2, CUDA, 8 GB training settings, storage plan) |
+| [docs/research/related-work.md](docs/research/related-work.md) | 28 verified related papers and the gap |
 | [docs/QUESTIONS.md](docs/QUESTIONS.md) | Open decisions only Ethan can make |
 | [docs/research/](docs/research/) | Literature and data-access dives with citations |
 | [docs/RESEARCH.md](docs/RESEARCH.md) | The original feasibility report (Dec 2026) |

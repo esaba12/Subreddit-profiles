@@ -240,7 +240,7 @@ What we verified in the paper:
 - Fisch, A. et al. (2024). Stratified PPI for Hybrid LM Evaluation. NeurIPS. https://arxiv.org/abs/2406.04291
 - Forman, G. (2008). Quantifying counts and costs via classification. *DMKD* 17(2). https://doi.org/10.1007/s10618-008-0097-y
 - Gilardi, F., Alizadeh, M., Kubli, M. (2023). ChatGPT outperforms crowd workers for text-annotation tasks. *PNAS* 120(30). https://doi.org/10.1073/pnas.2305016120
-- Gligorić, K., Zrnic, T., Lee, C., Candès, E.J., Jurafsky, D. (2025). Can Unconfident LLM Annotations Be Used for Confident Conclusions? NAACL. https://aclanthology.org/2025.naacl-long.179/
+- Gligorić, K., Zrnic, T., Lee, C., Candès, E.J., Jurafsky, D. (2025). Can Unconfident LLM Annotations Be Used for Confident Conclusions? NAACL. https://aclanthology.org/2025.naacl-long.179/ ; arXiv:2408.15204
 - Horych, T. et al. (2025). Promises and Pitfalls of LLM Annotations… Media Bias. Findings of NAACL. https://aclanthology.org/2025.findings-naacl.75/
 - Kawano, S., Li, Z.R., Parker, P.A. (2026). Prediction-Powered Smoothing and Validation for Disaggregated AI Evaluation. https://arxiv.org/abs/2609.20758
 - Kluger, D.M., Lu, K., Zrnic, T., Wang, S., Bates, S. (2025). PPI with Imputed Covariates and Nonuniform Sampling. https://arxiv.org/abs/2501.18577
