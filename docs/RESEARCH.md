@@ -8,9 +8,9 @@ Original deep-research report from the planning chat, updated for the pivot from
 - The workable profile feature is **opt-in self-analysis**: you upload your own Reddit data export and see where you sit among your subreddits, computed in your browser, nothing stored.
 
 ## Data access (verify: docs/research/04-data-access.md)
-- Reddit stopped accepting new Data API requests on **Oct 31, 2026**; remaining public access is reported to end **March 2027** (from news coverage; the primary announcement wasn't opened).
-- Build on archives instead: **Arctic Shift** (free API + monthly dumps) and the **Academic Torrents** dumps (2005–2025). Neither is licensed by Reddit.
-- **Download the months needed by January**: monthly updates may stop when the API closes.
+- Confirmed from Reddit's own r/redditdev post (2026-09-30): no new public API access from **Oct 31, 2026**; removals start **Jan 12, 2027**; all remaining public access ends **March 2027**. Research route: Reddit for Researchers (BigQuery, needs affiliation + ethics letter + sponsor).
+- Build on **Arctic Shift** monthly dumps (through 2026-10; comments ~90–95% complete from 2026-10). Watchful1's Academic Torrents files, including per-subreddit top-40k, were taken down at Reddit's request in July 2026. Neither source is licensed by Reddit.
+- **Download what's needed in December**: Arctic Shift's future after March 2027 is uncertain. Details: [research/04-data-access.md](research/04-data-access.md).
 - X: pay-per-use API at about $0.005 per post read, no academic tier. **Bluesky** is the cheap stand-in for phase 2.
 
 ## Prior work

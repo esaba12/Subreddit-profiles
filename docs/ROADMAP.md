@@ -8,7 +8,9 @@ Legend: **[A]** feeds Paper A (methods + dataset), **[B]** feeds Paper B (CSS), 
 
 ## Phase 0: Foundations (Dec 2026)
 - [ ] 🛑 Answer docs/QUESTIONS.md (at least Q1–Q6).
-- [ ] 🛑 **Data preservation:** download the months and subreddits we need while they're available (see research/04-data-access.md "What to do in December"). Record checksums in `data/raw/MANIFEST.tsv`.
+- [ ] 🛑 **Data preservation (~1.9 TB):** download Arctic Shift monthly RC/RS files 2023-01 → latest (2026-11 lands ~Dec 10–15) and, if seeded, the 2016–2018 months for embedding validation; see research/04-data-access.md "What to do in December". Record checksums in `data/raw/MANIFEST.tsv`. Time one month of ingest first.
+- [ ] Check whether 2023-07…10 files carry real scores (sample); record result in research/04.
+- [ ] 🛑 Decide on applying to Reddit for Researchers through the faculty sponsor (QUESTIONS Q15).
 - [ ] 🛑 Email faculty sponsor candidates (QUESTIONS Q3); ask about IRB determination, Great Lakes GPU allocation, co-advising.
 - [ ] Repo scaffolding: `uv` project, `src/sip` package, `sip` CLI (Typer), ruff, pyright, pytest, pre-commit, GitHub Actions (lint, types, tests, privacy scan).
 - [ ] `config/budget.yaml` + budget guard module (estimate → approve id → run) with tests.

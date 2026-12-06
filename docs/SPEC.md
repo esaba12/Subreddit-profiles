@@ -28,14 +28,18 @@ Details, dates and verification: [research/04-data-access.md](research/04-data-a
 
 | Source | Use | Notes |
 |---|---|---|
-| Arctic Shift (dumps + API) | primary 2023→ comments/submissions | per-subreddit downloads possible; check monthly continuity |
-| Academic Torrents Reddit dumps | historical 2005–2025 bulk; 2016–2018 overlap for Waller & Anderson validation | availability may change; mirror what we need |
-| Waller & Anderson (2021) release | baseline community embeddings + scores (≤2018) | baseline map, validation |
-| Public stance datasets (P-Stance, SemEval-2016, VAST, 2025 Reddit I/P set) | pretraining / out-of-domain baselines | check licenses |
-| r/PoliticalCompassMemes flairs | weak, self-reported labels (rough) | user-level → only aggregated to communities; never published per user |
+| Arctic Shift monthly dumps (whole-Reddit RC/RS files, zst NDJSON) | **primary** 2023→2026-10 (2026-11 due mid-Dec) | ~1.82 TB of comment files for 2023–2026 (~14B comments); filter to our universe at ingest. Scores re-fetched ~36 h after posting since 2023-11. From 2026-10, comments only ~90–95% complete (Reddit ID change). Future after March 2027 uncertain. |
+| Arctic Shift API + per-subreddit download tool | spot checks, small backfills | dynamic rate limits, no uptime guarantee |
+| Academic Torrents | 2005–2024-12 bundle (2016–2018 for Waller & Anderson validation) | Watchful1 removed all his torrents incl. per-subreddit top-40k at Reddit's request (Jul 2026); older bundles may be unseeded |
+| Reddit for Researchers (BigQuery) | backup / legitimacy route | free, needs university affiliation + ethics letter + sponsor + named subreddits; hashed IDs, 6-month lag, no redistribution; scores not confirmed |
+| Waller & Anderson (2021) release (`github.com/CSSLab/social-dimensions`) | baseline community embeddings + scores (≤2018) | 150-d, 10k subreddits; no license file: cite, don't redistribute |
+| Public stance datasets (P-Stance, SemEval-2016, VAST, Ali et al. 2025 Reddit I/P set: 9,969 comments) | out-of-domain baselines, I/P test set | Ali et al. repo has no license (Kaggle source is ODC-By): use for evaluation, ask authors before redistributing |
+| r/PoliticalCompassMemes flairs | weak, self-reported labels (rough) | Colacrai et al. (WWW '24) set is 2020–22 with anonymized users, so not joinable; rebuild from `author_flair_text` in the dumps, in memory, aggregates only |
 | Bluesky (Jetstream) | phase 7 cross-platform | AT Protocol; feeds/lists as "communities" |
 
 **Fields kept** (comments): `id, link_id, parent_id, subreddit, subreddit_id, author → author_hash, created_utc, score, body, edited, distinguished, stickied, controversiality, retrieved_on/retrieved_utc` (needed for score-snapshot timing), `author_flair_text` (PCM only, aggregated). Submissions: `id, subreddit, title, selftext (truncated), url_domain, score, num_comments, created_utc, over_18, link_flair_text`.
+
+**2023 score caveat:** Arctic Shift's original Jul–Oct 2023 files recorded scores at posting time (mean ≈ 1); some months were re-scored later. Sample those months before using scores; exclude if still unscored (R4).
 
 **Score caveat:** dump scores are snapshots and Reddit fuzzes displayed votes. Since Nov 2023 Arctic Shift re-fetches items ~36 h after creation and overwrites the score (R3 §1.3), giving a near-fixed retrieval lag; earlier data has variable lag. Store `score_age = retrieved_utc − created_utc`. All "endorsed" metrics use within-thread comparisons at harmonised lag (§7.3); RQ6 analyses default to post-2023-11 data.
 
@@ -299,7 +303,7 @@ Next.js static export, TypeScript, D3/Observable Plot for charts, onnxruntime-we
 | Multi-labeler 10k subset with a stronger model | ~$30–100 |
 | Bias probes, calibration samples | < $20 |
 | GPU: training (≈20 runs × 2–4 h) + inference (≈15 h) | ~60–100 GPU-h: free on UMich Great Lakes with an advisor's account, else ~$100–200 cloud |
-| Storage: 1–2 TB (raw + Parquet) | external SSD or university storage |
+| Storage: ~1.9 TB downloads + 1.0–1.4 TB filtered Parquet (≈4 TB working disk) | external SSD or university storage |
 | Hosting | $0–25/month |
 | Human labeling | ~10–15 h per annotator (unpaid) or ~$300–600 if paid |
 

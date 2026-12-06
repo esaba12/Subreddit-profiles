@@ -76,7 +76,10 @@ Current list: economy/taxes, US role abroad, climate/energy, trans policy, polic
 **Rec:** Bluesky: open firehose, research-friendly, while X charges per post read. Communities = custom feeds / lists / starter packs (needs its own spec).
 
 ### Q14. Data storage location.
-The dumps are 1–3 TB for our scope. Options: external SSD on your Mac / university storage (Turbo/Data Den via a sponsor) / cloud bucket (~$20–60/month). **Rec:** a 2 TB external SSD now (one-time ~$100–150) for preservation, university storage once you have a sponsor.
+Downloads are ~1.9 TB (2023–2026 Arctic Shift), plus ~1–1.4 TB filtered Parquet; ~4 TB working disk is comfortable. Options: external SSD on your Mac / university storage (Turbo/Data Den via a sponsor) / cloud bucket (~$20–60/month). **Rec:** a 4 TB external SSD now for preservation (or download to a Blob cloud computer and keep only filtered Parquet), university storage once you have a sponsor. This one is urgent: the data may stop being available after March 2027.
+
+### Q15. Apply to Reddit for Researchers?
+Free BigQuery access with hashed IDs, but needs your sponsor, an ethics-board letter and a named subreddit list; no redistribution; 6-month lag. **Rec:** yes, as a legitimacy and backup route once a sponsor is on board; keep Arctic Shift as the primary source.
 
 ---
 
