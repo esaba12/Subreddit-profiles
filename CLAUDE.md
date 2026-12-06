@@ -1,6 +1,6 @@
 # CLAUDE.md — Subreddit Issue Profiles
 
-Read this every session. Then read docs/ROADMAP.md for what's next, docs/SPEC.md for how to build it, and docs/RESEARCH_PLAN.md for why (the research questions every component serves). Open decisions are in docs/QUESTIONS.md: if a task depends on an unanswered question, stop and ask.
+Read this every session. docs/PAPER.md is the plain-English overview of the method and the proof-of-concept scope. Then read docs/ROADMAP.md for what's next, docs/SPEC.md for how to build it, and docs/RESEARCH_PLAN.md for why (the research questions every component serves). Open decisions are in docs/QUESTIONS.md: if a task depends on an unanswered question, stop and ask.
 
 ## What this is
 Per-issue stance profiles of subreddits ("r/worldnews: strongly pro-Israel, moderately pro-Ukraine, neutral on guns"). LLM labels a sample of comments → small classifier labels everything → aggregate to subreddit × issue × month scores with uncertainty. Public site + opt-in self-analysis of your own Reddit export.

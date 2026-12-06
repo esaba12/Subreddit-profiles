@@ -13,6 +13,7 @@ There is **no lookup of other users**. See the privacy rules in [CLAUDE.md](CLAU
 
 | Doc | What it is |
 |---|---|
+| [docs/PAPER.md](docs/PAPER.md) | **Start here:** plain-English write-up of the method and the proof of concept |
 | [CLAUDE.md](CLAUDE.md) | Rules Claude Code (and any agent) reads every session |
 | [docs/SPEC.md](docs/SPEC.md) | Full build spec: data, pipeline, models, scoring, web |
 | [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md) | Research questions, experiments, baselines, ablations, budget |
