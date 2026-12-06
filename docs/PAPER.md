@@ -547,6 +547,10 @@ If the PoC passes, here's what changes to make it publishable ([RESEARCH_PLAN.md
 | First look at said-vs-upvoted | Within-thread model validated against linking events | Paper B |
 | — | Release the labeled dataset (IDs + labels) | A benchmark is a contribution on its own |
 
+### Scaling later (not part of the PoC or MVP)
+
+If the project outgrows the home PC, two university options exist without making it a university project up front: CAEN lab GPUs, which Ethan can already use, and UMich's Great Lakes cluster (A40 48 GB and Blackwell 96 GB GPUs, 10 TB Turbo storage), through his EECS 498 lecturer Marcus Darden, who is eligible for the UMRCP allocation and could add him. That would make DeBERTa-large, LLM-student experiments and full 2016–2026 coverage practical.
+
 **Two papers** come out of it:
 
 - **Paper A (ML methods + dataset):** "Valid community-level stance estimates from LLM-distilled labels", covering the cascade, the error-bar coverage results, the benchmark, and how LLM labeling bias varies by community. Venues: ACL/EMNLP (via ACL Rolling Review) or NeurIPS Datasets & Benchmarks.

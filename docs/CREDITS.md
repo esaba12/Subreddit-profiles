@@ -49,6 +49,10 @@ So the $2,500 covers the PoC many times over and the MVP with room to spare, *if
 - **MVP (Winter–Spring 2027):** OpenAI credits (cap raised); home PC for training and most inference; AWS credits (if approved) for extra GPU or storage; free hosting. **$0**, unless the home PC needs more disk.
 - No faculty sponsor or university resources: this stays a personal project.
 
+## Scaling later (optional)
+
+Not needed for the PoC or MVP: CAEN lab GPUs (already available to Ethan) and Great Lakes (A40 48 GB / Blackwell 96 GB, 10 TB Turbo) via his EECS 498 lecturer Marcus Darden's UMRCP allocation, if he adds Ethan.
+
 ## 5. To-do for Ethan (only he can do these)
 
 1. **Reply to Mike Wilner at OpenAI** with the org ID and a one-line description ("research project measuring subreddit stances on political issues with LLM labeling; needs batch API volume") to lift the $120/month cap. Blobert can draft it.
