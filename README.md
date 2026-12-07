@@ -28,3 +28,11 @@ There is **no lookup of other users**. See the privacy rules in [CLAUDE.md](CLAU
 | [config/issues.yaml](config/issues.yaml) | Issue definitions |
 | [prompts/stance_label_v1.md](prompts/stance_label_v1.md) | LLM labeling prompt |
 | [docs/ANNOTATION_GUIDE.md](docs/ANNOTATION_GUIDE.md) | Hand-labeling rules |
+
+## Development
+
+```
+uv sync                 # dev env (add --extra ml on training machines: torch, transformers)
+uv run sip --help       # one subcommand per pipeline stage (docs/SPEC.md §3)
+make check              # ruff + pyright + pytest, same as CI
+```
