@@ -9,6 +9,8 @@ The project has two goals:
 1. **Research:** a publishable ML contribution on measuring community-level stance from noisy, LLM-distilled labels, with valid uncertainty. See [docs/RESEARCH_PLAN.md](docs/RESEARCH_PLAN.md).
 2. **Product:** a public site mapping subreddits by issue, plus an opt-in "where do I sit" analysis that runs on your own Reddit export, in your browser.
 
+**Status (December 2026):** design stage. The spec, research plan, labeling prompt, annotation guide and public-repo safety checks are written; the data pipeline is not built yet. Next is the proof of concept: 6 issues, about 300 subreddits, July to September 2026 ([PAPER.md §4](docs/PAPER.md#4-the-proof-of-concept)).
+
 There is **no lookup of other users**. See the privacy rules in [CLAUDE.md](CLAUDE.md).
 
 | Doc | What it is |
